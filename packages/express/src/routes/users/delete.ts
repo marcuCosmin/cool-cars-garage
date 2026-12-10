@@ -15,7 +15,7 @@ export const handleDeleteRequest = async (
 ) => {
   const { uid } = req.query
 
-  const user = getFirestoreDoc({
+  const user = await getFirestoreDoc({
     collection: "users",
     docId: uid
   })
