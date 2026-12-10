@@ -14,7 +14,6 @@ type RoutePermission = {
 
 const publicPaths: RoutePermission[] = [
   { path: "/", methods: ["GET"] },
-  { path: "/mail", methods: ["POST"] },
   { path: "/users/register", methods: ["POST"] },
   { path: "/wapp-webhook", methods: ["GET", "POST"] }
 ]
