@@ -21,27 +21,49 @@ import type { CreateUserResponse } from "@/globals/requests/requests.model"
 
 import { getUserDocData, inviteUser, isEmailUsed } from "./utils"
 
-type UpdateUserEmailProps = Pick<AuthUser, "uid" | "email"> & {
+type UserAccessProps = {
+  uid: User["uid"]
+  isRegistered: boolean
   invitation?: DocWithID<InvitationDoc>
 }
 
+type UpdateUserEmailProps = UserAccessProps & Pick<AuthUser, "email" | "role">
+
 const updateUserEmail = async ({
-  email,
   uid,
+  email,
+  role,
+  isRegistered,
   invitation
 }: UpdateUserEmailProps) => {
-  if (invitation) {
-    const invitationRef = firestore.collection("invitations").doc(invitation.id)
-
-    await invitationRef.delete()
-    await inviteUser({ ...invitation, email })
+  if (isRegistered) {
+    await firebaseAuth.updateUser(uid, {
+      email
+    })
 
     return
   }
 
-  await firebaseAuth.updateUser(uid, {
-    email
-  })
+  if (invitation) {
+    await firestore.collection("invitations").doc(invitation.id).delete()
+  }
+
+  await inviteUser({ uid, email, role })
+}
+
+const revokeUserAccess = async ({
+  uid,
+  isRegistered,
+  invitation
+}: UserAccessProps) => {
+  if (isRegistered) {
+    await firebaseAuth.deleteUser(uid)
+    return
+  }
+
+  if (invitation) {
+    await firestore.collection("invitations").doc(invitation.id).delete()
+  }
 }
 
 export const handleUserPatchRequest = async (
@@ -95,8 +117,9 @@ export const handleUserPatchRequest = async (
   }
 
   const existingEmail = authUser?.email || invitation?.email
+  const isEmailChanged = !!email && email !== existingEmail
 
-  if (email && email !== existingEmail) {
+  if (isEmailChanged) {
     const emailIsUsed = await isEmailUsed(email)
 
     if (emailIsUsed) {
@@ -106,16 +129,33 @@ export const handleUserPatchRequest = async (
 
       return
     }
-
-    await updateUserEmail({ email, uid, invitation })
   }
 
-  if (userDoc.role !== userPayloadData.role) {
-    const userDocData = await getUserDocData(userPayloadData)
+  const isRegistered = !!authUser
+  const isRoleChanged = userDoc.role !== userPayloadData.role
 
-    await firestore.collection("users").doc(uid).set(userDocData)
+  const replacedUserDoc = isRoleChanged
+    ? await getUserDocData(userPayloadData)
+    : null
 
-    const responseUser = { ...userDocData, uid, isActive: true } as User
+  if (userPayloadData.role === "mechanic" && isRoleChanged) {
+    await revokeUserAccess({ uid, isRegistered, invitation })
+  }
+
+  if (userPayloadData.role !== "mechanic" && isEmailChanged) {
+    await updateUserEmail({
+      uid,
+      email,
+      role: userPayloadData.role,
+      isRegistered,
+      invitation
+    })
+  }
+
+  if (replacedUserDoc) {
+    await firestore.collection("users").doc(uid).set(replacedUserDoc)
+
+    const responseUser = { ...replacedUserDoc, uid, isActive: true } as User
 
     if (responseUser.role !== "mechanic") {
       responseUser.email = email as string
