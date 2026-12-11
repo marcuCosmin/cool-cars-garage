@@ -7,6 +7,7 @@ on:
       - "packages/express/**"
       - "packages/jobs/**"
       - "packages/shared/**"
+      - "package-lock.json"
       - ".github/workflows/deploy.yml"
 
 name: Deploy
@@ -34,14 +35,17 @@ jobs:
           filters: |
             react:
               - 'packages/react/**'
+              - 'package-lock.json'
               - 'packages/shared/globals/**'
               - 'packages/shared/styles/**'
             express:
               - 'packages/express/**'
+              - 'package-lock.json'
               - 'packages/shared/**'
               - 'packages/shared/styles/**'
             jobs:
               - 'packages/jobs/**'
+              - 'package-lock.json'
               - 'packages/shared/**'
 
   deploy-react:
@@ -59,7 +63,7 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
 
       - name: Build Project
-        run: npm install && npm run build:react
+        run: npm ci && npm run build:react
         env:
           VITE_API_URL: https://api.cool-cars-garage.co.uk
           VITE_REPORTS_AUTH_URL: coolcarsreports://auth
@@ -93,10 +97,13 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
 
       - name: Build Project
-        run: npm install && npm run build:express
+        run: npm ci && npm run build:express
 
-      - name: Copy package.json and package-lock.json to dist
-        run: cp packages/express/package*.json packages/express/dist/
+      - name: Add package.json and matching package-lock.json to dist
+        run: |
+          cp packages/express/package.json package-lock.json packages/express/dist/
+          cd packages/express/dist
+          npm install --package-lock-only
 
       - name: Set up SSH key
         run: |
@@ -133,10 +140,13 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
 
       - name: Build Project
-        run: npm install && npm run build:jobs
+        run: npm ci && npm run build:jobs
 
-      - name: Copy package.json and package-lock.json to dist
-        run: cp packages/jobs/package*.json packages/jobs/dist/
+      - name: Add package.json and matching package-lock.json to dist
+        run: |
+          cp packages/jobs/package.json package-lock.json packages/jobs/dist/
+          cd packages/jobs/dist
+          npm install --package-lock-only
 
       - name: Set up SSH key
         run: |
