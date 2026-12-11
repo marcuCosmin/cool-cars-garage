@@ -78,7 +78,8 @@ export const handleUserPostRequest = async (
       ...userDocData,
       isActive: true,
       uid,
-      email: email as string
+      email: email as string,
+      invitationPending: true
     } as AuthUser
   })
 }

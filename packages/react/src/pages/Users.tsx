@@ -183,7 +183,9 @@ export const Users = () => {
       {
         tooltip: item.metadata.isActive ? "Disable User" : "Enable User",
         Icon: item.metadata.isActive ? PersonFillSlash : PersonCheckFill,
-        hidden: item.metadata.invitationPending,
+        hidden:
+          item.metadata.invitationPending ||
+          item.subtitle.toLowerCase() === "mechanic",
         onClick: () =>
           setModalProps({
             type: "confirmation",

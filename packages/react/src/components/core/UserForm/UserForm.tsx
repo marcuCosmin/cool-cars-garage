@@ -116,20 +116,11 @@ export const UserForm = ({ item, onSuccess }: UserFormProps) => {
 
     const { firstName, lastName, role, uid, ...metadata } = responseUser
 
-    const isInvitableRole = role !== "mechanic"
-    const hadPendingInvitation = !!item?.metadata.invitationPending
-    const isInvitationPending =
-      isInvitableRole && (!isEdit || hadPendingInvitation)
-
     const newRawUserListItem: RawUserListItem = {
       title: `${firstName} ${lastName}`,
       subtitle: role,
       id: uid,
       metadata
-    }
-
-    if (isInvitationPending) {
-      newRawUserListItem.metadata.invitationPending = true
     }
 
     onSuccess(newRawUserListItem)

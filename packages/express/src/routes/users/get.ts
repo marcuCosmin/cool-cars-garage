@@ -60,13 +60,13 @@ export const handleGetRequest = async (
   }
 
   const users: User[] = usersDocs.map(({ id, ...userDoc }) => {
+    if (userDoc.role === "mechanic") {
+      return { ...userDoc, uid: id, isActive: true } as MechanicUser
+    }
+
     const authData = filteredAuthUsers.find(({ uid }) => uid === id)
     const invitationData = invitations.find(({ uid }) => uid === id)
     const isActive = authData ? !authData.disabled : !!invitationData?.isActive
-
-    if (userDoc.role === "mechanic") {
-      return { ...userDoc, uid: id, isActive } as MechanicUser
-    }
 
     const user: AuthUser = {
       ...userDoc,

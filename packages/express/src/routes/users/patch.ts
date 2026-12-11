@@ -154,31 +154,21 @@ export const handleUserPatchRequest = async (
 
   if (replacedUserDoc) {
     await firestore.collection("users").doc(uid).set(replacedUserDoc)
-
-    const responseUser = { ...replacedUserDoc, uid, isActive: true } as User
-
-    if (responseUser.role !== "mechanic") {
-      responseUser.email = email as string
-    }
-
-    res.status(200).json({ user: responseUser })
-
-    return
-  }
-
-  if (Object.keys(userPayloadData).length) {
+  } else if (Object.keys(userPayloadData).length) {
     await firestore.collection("users").doc(uid).update(userPayloadData)
   }
 
-  const userDocData = {
-    ...userDoc,
-    ...userPayloadData
-  } as DocWithID<UserDoc>
+  const userDocData =
+    replacedUserDoc ?? ({ ...userDoc, ...userPayloadData } as UserDoc)
 
   const responseUser = { ...userDocData, uid, isActive: true } as User
 
   if (responseUser.role !== "mechanic") {
     responseUser.email = email as string
+
+    if (!isRegistered) {
+      responseUser.invitationPending = true
+    }
   }
 
   res.status(200).json({ user: responseUser })
