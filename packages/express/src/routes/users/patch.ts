@@ -135,7 +135,10 @@ export const handleUserPatchRequest = async (
   const isRoleChanged = userDoc.role !== userPayloadData.role
 
   const replacedUserDoc = isRoleChanged
-    ? await getUserDocData(userPayloadData)
+    ? await getUserDocData({
+        ...userPayloadData,
+        creationTimestamp: userDoc.creationTimestamp
+      })
     : null
 
   if (userPayloadData.role === "mechanic" && isRoleChanged) {
@@ -161,7 +164,13 @@ export const handleUserPatchRequest = async (
   const userDocData =
     replacedUserDoc ?? ({ ...userDoc, ...userPayloadData } as UserDoc)
 
-  const responseUser = { ...userDocData, uid, isActive: true } as User
+  const isActive =
+    isRegistered ||
+    userDocData.role === "mechanic" ||
+    isEmailChanged ||
+    !!invitation?.isActive
+
+  const responseUser = { ...userDocData, uid, isActive } as User
 
   if (responseUser.role !== "mechanic") {
     responseUser.email = email as string

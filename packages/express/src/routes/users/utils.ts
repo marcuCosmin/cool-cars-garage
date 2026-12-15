@@ -65,12 +65,15 @@ export const isEmailUsed = async (email: string) => {
   return false
 }
 
+type GetUserDocDataProps = Omit<UserCreateData, "email"> & {
+  creationTimestamp?: number
+}
+
 export const getUserDocData = async ({
   drivingLicenceNumber,
+  creationTimestamp = getCurrentTimestamp(),
   ...userPayloadData
-}: Omit<UserCreateData, "email">): Promise<UserDoc> => {
-  const creationTimestamp = getCurrentTimestamp()
-
+}: GetUserDocDataProps): Promise<UserDoc> => {
   if (userPayloadData.role === "driver") {
     const dvlaJwt = await getDVLAJWT()
     const dvlaData = await getDVLADriverData({

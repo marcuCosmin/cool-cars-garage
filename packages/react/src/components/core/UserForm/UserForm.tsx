@@ -123,12 +123,15 @@ export const UserForm = ({ item, onSuccess }: UserFormProps) => {
       metadata
     }
 
+    const createMessage =
+      role === "mechanic"
+        ? "User created successfully!"
+        : "Invitation sent successfully!"
+
     onSuccess(newRawUserListItem)
     showToast({
       type: "success",
-      message: isEdit
-        ? "User updated successfully!"
-        : "Invitation sent successfully!"
+      message: isEdit ? "User updated successfully!" : createMessage
     })
 
     setModalProps(null)
