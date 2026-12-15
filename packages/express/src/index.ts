@@ -11,6 +11,7 @@ import { errorMiddleware } from "@/middlewares/error-middleware"
 
 const app = express()
 const port = process.env.PORT
+const host = process.env.HOST
 
 app.use(express.json())
 app.use(authorizationMiddleware)
@@ -27,6 +28,6 @@ app.get("/", (req, res) => {
 
 app.use(errorMiddleware)
 
-app.listen(port, () => {
+app.listen({ port, host }, () => {
   console.log(`[express]: Server is running at http://localhost:${port}`)
 })
