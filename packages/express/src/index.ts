@@ -28,6 +28,10 @@ app.get("/", (req, res) => {
 
 app.use(errorMiddleware)
 
-app.listen({ port, host }, () => {
+app.listen({ port, host }, error => {
+  if (error) {
+    throw error
+  }
+
   console.log(`[express]: Server is running at http://localhost:${port}`)
 })
