@@ -97,7 +97,7 @@ export const Router = () => {
           <>
             <Route path="/" element={<SignIn />} />
             <Route path="/sign-up" element={<SignUp />} />
-            <Route path="*" element={<NotFound />} />
+            <Route path="*" element={<SignIn />} />
           </>
         ) : (
           <Route element={<MainLayout />}>
