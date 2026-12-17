@@ -50,6 +50,14 @@ npm workspaces monorepo. The root `package-lock.json` is the only lockfile.
 - Shape errors where they happen so the client gets a meaningful message; don't
   make them generic in middleware.
 - Pull repeated indexed lookups (`arr[i]`) into a const; destructure callback params.
+- Export only what another file imports. Don't add `export` in advance: a type used
+  only in its own file (e.g. `CarOption`, used only by `GetCarsOptionsResponse`)
+  stays unexported.
+- Imports go from most external to most internal, one blank line between groups:
+  1. third-party packages (`react`, `express`, `firebase/*`)
+  2. shared packages (`@/globals/*`, `@/backend/*`)
+  3. the package's own shared code (`@/utils`, `@/models`, `@/components`, …)
+  4. adjacent files (`./`, `../`)
 
 ## Workflow
 
@@ -60,3 +68,7 @@ npm workspaces monorepo. The root `package-lock.json` is the only lockfile.
   - express: `npx tsc --noEmit` and `npx eslint <files>`
   - react: `npx tsc -b` and `npx eslint <files>`
   - all: `npx prettier --check --end-of-line auto <files>` (files are CRLF)
+
+## Package rules
+
+@packages/express/CLAUDE.md
