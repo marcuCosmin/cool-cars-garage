@@ -6,10 +6,16 @@ import { handleIncidentSubmission } from "./incidents/post"
 import { handleCheckSubmission } from "./checks/post"
 import { handleFaultResolve } from "./faults/patch"
 import { handleIncidentResolve } from "./incidents/patch"
+import { handleCarsGet } from "./cars.get"
+import { handleCarsOptionsGet } from "./options/cars.options.get"
 
 export const carsRouter = Router()
 
+carsRouter.options("/options", cors())
+carsRouter.get("/options", cors(), handleCarsOptionsGet)
+
 carsRouter.options("/", cors({ origin: process.env.ALLOWED_ORIGIN }))
+carsRouter.get("/", cors({ origin: process.env.ALLOWED_ORIGIN }), handleCarsGet)
 carsRouter.patch(
   "/",
   cors({ origin: process.env.ALLOWED_ORIGIN }),

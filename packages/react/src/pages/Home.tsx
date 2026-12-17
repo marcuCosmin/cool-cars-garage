@@ -1,4 +1,4 @@
-import { getFirestoreDocs } from "@/firebase/firebase.utils"
+import { getCars } from "@/api/api.utils"
 
 import { DataView } from "@/components/core/DataView/DataView"
 import type {
@@ -68,9 +68,7 @@ const carsDataItemsMetadataConfig: DataListItemMetadataConfig<RawCarListItem> =
   }
 
 const fetchItems = async (): Promise<RawCarListItem[]> => {
-  const cars = await getFirestoreDocs({
-    collectionId: "cars"
-  })
+  const cars = await getCars()
 
   return cars.map(({ id, council, ...metadata }) => ({
     id,

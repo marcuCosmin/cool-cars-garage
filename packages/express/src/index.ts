@@ -1,7 +1,7 @@
 import express from "express"
 
 import { usersRouter } from "@/routes/users"
-import { carsRouter } from "@/routes/cars"
+import { carsRouter } from "@/routes/cars/cars"
 import { filesRouter } from "@/routes/files"
 import { wappWebhook } from "@/routes/wapp-webhook"
 import { exportsRouter } from "@/routes/exports/exports"

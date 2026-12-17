@@ -2,6 +2,8 @@ import { useQuery } from "@tanstack/react-query"
 import { BoxArrowInUpRight } from "react-bootstrap-icons"
 import { useNavigate } from "react-router"
 
+import { getCarsOptions } from "@/api/api.utils"
+
 import {
   getFirestoreCollectionChunks,
   getFirestoreDocs
@@ -51,8 +53,8 @@ export const Reports = () => {
     staleTime: Infinity
   })
   const { data: cars = [], isLoading: areCarsLoading } = useQuery({
-    queryKey: ["/cars"],
-    queryFn: () => getFirestoreDocs({ collectionId: "cars" }),
+    queryKey: ["/cars/options"],
+    queryFn: getCarsOptions,
     staleTime: Infinity
   })
 
@@ -173,9 +175,10 @@ export const Reports = () => {
         metadata: {
           council: check.council,
           creationTimestamp: check.creationTimestamp,
-          checkDuration: check.startTimestamp && check.endTimestamp
-            ? check.endTimestamp - check.startTimestamp
-            : undefined,
+          checkDuration:
+            check.startTimestamp && check.endTimestamp
+              ? check.endTimestamp - check.startTimestamp
+              : undefined,
           odoReading: displayedOdoReading,
           driver,
           faultsCount: check.faultsCount,

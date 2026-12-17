@@ -1,5 +1,7 @@
 import type {
+  CarDoc,
   DefectType,
+  DocWithID,
   FirestoreCollectionsMap,
   FirestoreCollectionsNames,
   User
@@ -116,6 +118,12 @@ export type GetUsersResponse = {
 }
 
 export type UserActiveStateUpdatePayload = Pick<User, "uid" | "isActive">
+
+export type GetCarsResponse = DocWithID<CarDoc>[]
+
+type CarOption = Pick<DocWithID<CarDoc>, "id" | "council" | "isRental">
+
+export type GetCarsOptionsResponse = CarOption[]
 
 export type ExportableResources = Extract<FirestoreCollectionsNames, "checks">
 

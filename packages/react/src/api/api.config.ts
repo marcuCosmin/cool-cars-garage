@@ -13,6 +13,8 @@ import type {
   ReiniviteUserPayload,
   UserActiveStateUpdatePayload,
   GetUsersResponse,
+  GetCarsResponse,
+  GetCarsOptionsResponse,
   CreateUserResponse,
   RegisterUserResponse,
   ResolveDefectResponse,
@@ -96,6 +98,8 @@ type ApiConfig =
       method: "DELETE"
       response: ApiDataResponse
     }
+  | { path: "/cars"; method: "GET"; response: GetCarsResponse }
+  | { path: "/cars/options"; method: "GET"; response: GetCarsOptionsResponse }
   | {
       path: `/cars/faults/${string}`
       method: "PATCH"
@@ -196,7 +200,9 @@ const getExportWarnings = (
       failedReportsCount,
       failedAttachments,
       failedAttachmentsCount
-    } = JSON.parse(decodeURIComponent(encodedWarnings)) as Partial<ExportWarnings>
+    } = JSON.parse(
+      decodeURIComponent(encodedWarnings)
+    ) as Partial<ExportWarnings>
 
     if (
       !Array.isArray(failedReports) ||

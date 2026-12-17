@@ -28,6 +28,18 @@ export const getAllUsers = async () => {
   return response.users
 }
 
+export const getCars = () =>
+  executeApiRequest({
+    path: "/cars",
+    method: "GET"
+  })
+
+export const getCarsOptions = () =>
+  executeApiRequest({
+    path: "/cars/options",
+    method: "GET"
+  })
+
 export const getAuthToken = () =>
   executeApiRequest({
     path: "/users/generate-auth-token",
