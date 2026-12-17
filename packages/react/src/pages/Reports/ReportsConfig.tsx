@@ -3,17 +3,17 @@ import { useQuery } from "@tanstack/react-query"
 
 import type {
   DocWithID,
-  ReportsQuestion
+  ReportsQuestion,
+  ReportsQuestionsCategory
 } from "@/globals/firestore/firestore.model"
 
-import { getFirestoreDoc } from "@/firebase/firebase.utils"
+import { getReportsConfig } from "@/api/api.utils"
 
 import { Tab } from "@/components/basic/Tab"
 import { Loader } from "@/components/basic/Loader"
 
 import { NotFound } from "@/components/core/NotFound"
 import { ReportsQuestionsConfig } from "@/components/core/ReportsQuestionsConfig/ReportsQuestionsConfig"
-import type { ReportsQuestionsCategory } from "@/components/core/ReportsQuestionsConfig/ReportsQuestionsConfig.model"
 
 const tabOptions: Array<{ label: string; value: ReportsQuestionsCategory }> = [
   { label: "PSV", value: "psv-questions" },
@@ -28,14 +28,7 @@ export const ReportsConfig = () => {
   const { data: categoryConfig, isLoading } = useQuery({
     queryKey: ["/reports-questions-config", category],
     queryFn: async () => {
-      const data = await getFirestoreDoc({
-        collectionId: "reports-config",
-        docId: category
-      })
-
-      if (!data) {
-        return
-      }
+      const data = await getReportsConfig(category)
 
       const questions: DocWithID<ReportsQuestion>[] = data.questions.map(
         item => ({

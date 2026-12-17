@@ -18,6 +18,7 @@ import type {
   ExportableResources,
   ExportPayload
 } from "@/globals/requests/requests.model"
+import type { ReportsQuestionsCategory } from "@/globals/firestore/firestore.model"
 
 export const getAllUsers = async () => {
   const response = await executeApiRequest({
@@ -37,6 +38,12 @@ export const getCars = () =>
 export const getCarsOptions = () =>
   executeApiRequest({
     path: "/cars/options",
+    method: "GET"
+  })
+
+export const getReportsConfig = (category: ReportsQuestionsCategory) =>
+  executeApiRequest({
+    path: `/reports-config/${category}`,
     method: "GET"
   })
 

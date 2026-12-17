@@ -4,7 +4,10 @@ import { useAppSelector } from "@/redux/redux.config"
 
 import { Loader } from "@/components/basic/Loader"
 
-import type { ReportsQuestionsSection } from "@/globals/firestore/firestore.model"
+import type {
+  ReportsQuestionsCategory,
+  ReportsQuestionsSection
+} from "@/globals/firestore/firestore.model"
 
 import { ReportsQuestionsConfigList } from "./ReportsQuestionsConfigList/ReportsQuestionsConfigList"
 
@@ -15,10 +18,7 @@ import {
   reportsQuestionsTabsOptions
 } from "./ReportsQuestionsConfig.const"
 
-import type {
-  ReportsCategoryConfig,
-  ReportsQuestionsCategory
-} from "./ReportsQuestionsConfig.model"
+import type { ReportsCategoryConfig } from "./ReportsQuestionsConfig.model"
 
 type ReportsQuestionsConfigProps = {
   category: ReportsQuestionsCategory

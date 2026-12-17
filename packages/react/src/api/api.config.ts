@@ -15,6 +15,7 @@ import type {
   GetUsersResponse,
   GetCarsResponse,
   GetCarsOptionsResponse,
+  GetReportsConfigResponse,
   CreateUserResponse,
   RegisterUserResponse,
   ResolveDefectResponse,
@@ -26,6 +27,7 @@ import type {
 } from "@/globals/requests/requests.model"
 import type { fileUploadFieldName } from "@/globals/requests/requests.const"
 import type { DistributiveOmit } from "@/globals/model"
+import type { ReportsQuestionsCategory } from "@/globals/firestore/firestore.model"
 
 const baseUrl = import.meta.env.VITE_API_URL
 
@@ -100,6 +102,11 @@ type ApiConfig =
     }
   | { path: "/cars"; method: "GET"; response: GetCarsResponse }
   | { path: "/cars/options"; method: "GET"; response: GetCarsOptionsResponse }
+  | {
+      path: `/reports-config/${ReportsQuestionsCategory}`
+      method: "GET"
+      response: GetReportsConfigResponse
+    }
   | {
       path: `/cars/faults/${string}`
       method: "PATCH"

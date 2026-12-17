@@ -4,11 +4,6 @@ import type {
   ReportsQuestionsSection
 } from "@/globals/firestore/firestore.model"
 
-export type ReportsQuestionsCategory =
-  | "psv-questions"
-  | "non-psv-questions"
-  | "rental-questions"
-
 export type PropsWithSection<T extends object = object> = T & {
   section: ReportsQuestionsSection
 }

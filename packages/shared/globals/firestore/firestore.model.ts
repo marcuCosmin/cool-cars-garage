@@ -1,6 +1,7 @@
 import type {
   Council,
   TaxiCouncil,
+  reportsQuestionsCategories,
   reportsQuestionsSections
 } from "../constants"
 
@@ -96,6 +97,9 @@ export type InvitationDoc = Pick<AuthUser, "email" | "role" | "uid"> & {
 export type DocWithID<T> = T & { id: string }
 
 export type ReportsQuestionsSection = (typeof reportsQuestionsSections)[number]
+
+export type ReportsQuestionsCategory =
+  (typeof reportsQuestionsCategories)[number]
 
 export type CheckAnswerValue = boolean | "not-applicable"
 
@@ -197,6 +201,7 @@ export type PhoneNumberDoc = {
 export type ReportsQuestion = {
   label: string
   section: ReportsQuestionsSection
+  showNotApplicable?: boolean
   isBlocking?: boolean
 }
 

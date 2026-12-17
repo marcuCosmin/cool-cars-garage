@@ -7,6 +7,7 @@ import { useAppMutation } from "@/hooks/useAppMutation"
 import type {
   DocWithID,
   ReportsQuestion,
+  ReportsQuestionsCategory,
   ReportsQuestionsSection
 } from "@/globals/firestore/firestore.model"
 
@@ -19,8 +20,7 @@ import type {
   OnItemLabelChange,
   OnSectionChange,
   OnSectionReset,
-  ReportsCategoryConfig,
-  ReportsQuestionsCategory
+  ReportsCategoryConfig
 } from "./ReportsQuestionsConfig.model"
 
 type UseReportsQuestionsConfigProps = {
