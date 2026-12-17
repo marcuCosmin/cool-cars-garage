@@ -122,6 +122,23 @@ export const getFirestoreDocs = async <T extends FirestoreCollectionsNames>(
   return data as DocWithID<FirestoreCollectionsMap[T]>[]
 }
 
+type UpdateFirestoreDocProps<CollectionName extends FirestoreCollectionsNames> =
+  {
+    collection: CollectionName
+    docId: string
+    data: Partial<FirestoreCollectionsMap[CollectionName]>
+  }
+
+export const updateFirestoreDoc = async <
+  CollectionName extends FirestoreCollectionsNames
+>({
+  collection,
+  docId,
+  data
+}: UpdateFirestoreDocProps<CollectionName>) => {
+  await firestore.collection(collection).doc(docId).update(data)
+}
+
 export const getUserEmail = async (uid: string) => {
   try {
     const [invitation] = await getFirestoreDocs({

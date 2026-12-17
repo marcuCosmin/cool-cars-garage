@@ -1,12 +1,11 @@
 import { getFirestoreDoc } from "@/backend/firebase/utils"
 import { reportsQuestionsCategories } from "@/globals/constants"
-import type { GetReportsConfigResponse } from "@/globals/requests/requests.model"
+import type {
+  GetReportsConfigResponse,
+  ReportsConfigCategoryParams
+} from "@/globals/requests/requests.model"
 
 import type { Request, Response } from "@/models"
-
-type ReportsConfigCategoryParams = {
-  category: string
-}
 
 export const handleReportsConfigCategoryGet = async (
   req: Request<ReportsConfigCategoryParams>,

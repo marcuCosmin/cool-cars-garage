@@ -16,7 +16,9 @@ import type {
   ResolveFaultParams,
   ResolveIncidentParams,
   ExportableResources,
-  ExportPayload
+  ExportPayload,
+  UpdateReportsConfigPayload,
+  ReportsConfigCategoryParams
 } from "@/globals/requests/requests.model"
 import type { ReportsQuestionsCategory } from "@/globals/firestore/firestore.model"
 
@@ -45,6 +47,19 @@ export const getReportsConfig = (category: ReportsQuestionsCategory) =>
   executeApiRequest({
     path: `/reports-config/${category}`,
     method: "GET"
+  })
+
+type UpdateReportsConfigProps = ReportsConfigCategoryParams &
+  UpdateReportsConfigPayload
+
+export const updateReportsConfig = ({
+  category,
+  ...payload
+}: UpdateReportsConfigProps) =>
+  executeApiRequest({
+    path: `/reports-config/${category}`,
+    method: "PATCH",
+    payload
   })
 
 export const getAuthToken = () =>

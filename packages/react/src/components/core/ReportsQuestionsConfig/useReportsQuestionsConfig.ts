@@ -1,6 +1,6 @@
 import { useState } from "react"
 
-import { updateFirestoreDoc } from "@/firebase/firebase.utils"
+import { updateReportsConfig } from "@/api/api.utils"
 
 import { useAppMutation } from "@/hooks/useAppMutation"
 
@@ -37,25 +37,18 @@ export const useReportsQuestionsConfig = ({
   )
 
   const { isLoading: isSaveLoading, mutate: saveQuestions } = useAppMutation({
-    mutationFn: async () => {
-      await updateFirestoreDoc({
-        collectionId: "reports-config",
-        docId: category,
-        data: {
-          questions: questions.map(({ label, section, isBlocking }) => {
-            const question: ReportsQuestion = { label, section }
-
-            if (isBlocking) {
-              question.isBlocking = true
-            }
-
-            return question
+    mutationFn: () =>
+      updateReportsConfig({
+        category,
+        questions: questions.map(
+          ({ label, section, isBlocking, showNotApplicable }) => ({
+            label,
+            section,
+            isBlocking,
+            showNotApplicable
           })
-        }
+        )
       })
-
-      return { message: "Questions updated successfully" }
-    }
   })
 
   const hasChanges =

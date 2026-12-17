@@ -4,6 +4,7 @@ import type {
   DocWithID,
   FirestoreCollectionsMap,
   FirestoreCollectionsNames,
+  ReportsQuestionsCategory,
   ReportsQuestionsDoc,
   User
 } from "../firestore/firestore.model"
@@ -126,7 +127,13 @@ type CarOption = Pick<DocWithID<CarDoc>, "id" | "council" | "isRental">
 
 export type GetCarsOptionsResponse = CarOption[]
 
+export type ReportsConfigCategoryParams = {
+  category: ReportsQuestionsCategory
+}
+
 export type GetReportsConfigResponse = ReportsQuestionsDoc
+
+export type UpdateReportsConfigPayload = ReportsQuestionsDoc
 
 export type ExportableResources = Extract<FirestoreCollectionsNames, "checks">
 

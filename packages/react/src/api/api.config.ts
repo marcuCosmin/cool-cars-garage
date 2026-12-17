@@ -16,6 +16,7 @@ import type {
   GetCarsResponse,
   GetCarsOptionsResponse,
   GetReportsConfigResponse,
+  UpdateReportsConfigPayload,
   CreateUserResponse,
   RegisterUserResponse,
   ResolveDefectResponse,
@@ -106,6 +107,12 @@ type ApiConfig =
       path: `/reports-config/${ReportsQuestionsCategory}`
       method: "GET"
       response: GetReportsConfigResponse
+    }
+  | {
+      path: `/reports-config/${ReportsQuestionsCategory}`
+      method: "PATCH"
+      payload: UpdateReportsConfigPayload
+      response: ApiDataResponse
     }
   | {
       path: `/cars/faults/${string}`

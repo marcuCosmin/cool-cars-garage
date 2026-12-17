@@ -10,14 +10,11 @@ import {
   limit,
   query,
   where,
-  updateDoc,
   type FieldPath,
   type QueryConstraint,
   type Query,
   type CollectionReference,
-  type DocumentReference,
-  type DocumentData,
-  type UpdateData
+  type DocumentData
 } from "firebase/firestore"
 import {
   signInWithCustomToken,
@@ -203,25 +200,6 @@ const getFirestoreFiltersFromQueryKey = <
   return filtersQueryConstraints.filter(
     (filter): filter is NonNullable<typeof filter> => filter !== null
   ) as SearchFilter<Document>[]
-}
-
-type UpdateFirestoreDocProps<T extends DocumentData> = {
-  collectionId: string
-  docId: string
-  data: UpdateData<T>
-}
-
-export const updateFirestoreDoc = async <T extends DocumentData>({
-  collectionId,
-  docId,
-  data
-}: UpdateFirestoreDocProps<T>) => {
-  const docRef = doc(firestore, collectionId, docId) as DocumentReference<
-    DocumentData,
-    T
-  >
-
-  await updateDoc(docRef, data)
 }
 
 type GetFirestoreCollectionChunksProps<
