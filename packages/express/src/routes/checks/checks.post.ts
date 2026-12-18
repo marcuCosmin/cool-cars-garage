@@ -6,11 +6,7 @@ import {
   getNotificationPhoneNumbers
 } from "@/backend/firebase/utils"
 import { getCurrentTimestamp } from "@/backend/utils/get-current-timestamp"
-
 import { sendWappMessages } from "@/backend/utils/send-wapp-messages"
-
-import type { Request } from "@/models"
-
 import type {
   CheckDoc,
   FaultDoc,
@@ -18,16 +14,16 @@ import type {
 } from "@/globals/firestore/firestore.model"
 import { formatUserName } from "@/globals/utils/formatUserName"
 
-import { createReportsNotification } from "../../utils"
+import type { Request } from "@/models"
+import { createReportsNotification } from "@/utils/create-reports-notification"
 
 import {
   getReqBodyShallowValidationError,
   getDeepReqBodyValidationError
-} from "./utils"
+} from "./checks.post.utils"
+import type { ReqBody } from "./checks.post.model"
 
-import type { ReqBody } from "./model"
-
-export const handleCheckSubmission = async (
+export const handleChecksPost = async (
   req: Request<undefined, undefined, ReqBody>,
   res: Response
 ) => {

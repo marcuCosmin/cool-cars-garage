@@ -24,12 +24,11 @@ const rolePermissions: Record<"driver" | "manager", RoutePermission[]> = {
     { path: "/reports-config/:category", methods: ["GET"] },
     { path: "/users/generate-auth-token", methods: ["GET"] },
     { path: "/cars/incidents", methods: ["POST"] },
-    { path: "/cars/checks", methods: ["POST"] }
+    { path: "/checks", methods: ["POST"] }
   ],
   manager: [
     { path: "/cars/options", methods: ["GET"] },
     { path: "/reports-config/:category", methods: ["GET", "PATCH"] },
-    { path: "/cars/checks/exports", methods: ["GET"] },
     { path: "/files", methods: ["POST", "GET"] },
     { path: "/cars/faults/:faultId", methods: ["PATCH"] },
     { path: "/cars/incidents/:incidentId", methods: ["PATCH"] },

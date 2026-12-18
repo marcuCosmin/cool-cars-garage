@@ -14,8 +14,7 @@ import { sendWappMessages } from "@/backend/utils/send-wapp-messages"
 import type { Request } from "@/models"
 
 import type { User, UserDoc } from "@/globals/firestore/firestore.model"
-
-import { createReportsNotification } from "../utils"
+import { createReportsNotification } from "@/utils/create-reports-notification"
 
 type ReqBody = {
   carId: string

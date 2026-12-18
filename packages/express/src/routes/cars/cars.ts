@@ -3,7 +3,6 @@ import cors from "cors"
 
 import { updateCheckPointDate } from "./services/update-checkpoint-date"
 import { handleIncidentSubmission } from "./incidents/post"
-import { handleCheckSubmission } from "./checks/post"
 import { handleFaultResolve } from "./faults/patch"
 import { handleIncidentResolve } from "./incidents/patch"
 import { handleCarsGet } from "./cars.get"
@@ -24,9 +23,6 @@ carsRouter.patch(
 
 carsRouter.options("/incidents", cors())
 carsRouter.post("/incidents", cors(), handleIncidentSubmission)
-
-carsRouter.options("/checks", cors())
-carsRouter.post("/checks", cors(), handleCheckSubmission)
 
 carsRouter.options(
   "/faults/:faultId",

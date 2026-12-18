@@ -1,7 +1,5 @@
 import { getFirestoreDoc, getFirestoreDocs } from "@/backend/firebase/utils"
-
 import { getTimestampDayTimeRange } from "@/globals/utils/getDateTimeRange"
-
 import type {
   CarDoc,
   CheckAnswer,
@@ -11,7 +9,7 @@ import type {
   ReportsQuestionsSection
 } from "@/globals/firestore/firestore.model"
 
-import type { ReqBody } from "./model"
+import type { ReqBody } from "./checks.post.model"
 
 const getOdoReadingError = (odoReading?: CheckDoc["odoReading"]) => {
   if (!odoReading) {

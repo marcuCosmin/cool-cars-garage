@@ -14,8 +14,7 @@ import type {
 } from "@/globals/requests/requests.model"
 
 import type { Request, Response } from "@/models"
-
-import { createReportsNotification } from "../utils"
+import { createReportsNotification } from "@/utils/create-reports-notification"
 
 type FaultResolutionUpdate = Pick<
   FaultDoc,
