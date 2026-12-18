@@ -18,7 +18,8 @@ import type {
   ExportableResources,
   ExportPayload,
   UpdateReportsConfigPayload,
-  ReportsConfigCategoryParams
+  ReportsConfigCategoryParams,
+  ChecksIdParams
 } from "@/globals/requests/requests.model"
 import type { ReportsQuestionsCategory } from "@/globals/firestore/firestore.model"
 
@@ -46,6 +47,12 @@ export const getCarsOptions = () =>
 export const getReportsConfig = (category: ReportsQuestionsCategory) =>
   executeApiRequest({
     path: `/reports-config/${category}`,
+    method: "GET"
+  })
+
+export const getCheck = (id: ChecksIdParams["id"]) =>
+  executeApiRequest({
+    path: `/checks/${id}`,
     method: "GET"
   })
 

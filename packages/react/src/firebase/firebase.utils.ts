@@ -1,6 +1,5 @@
 import {
   doc,
-  documentId,
   collection,
   getDoc,
   getDocs,
@@ -32,13 +31,8 @@ import type { SignInFormData } from "@/globals/forms/forms.const"
 import type {
   CollectionsWithCreationTimestamp,
   DocWithID,
-  FaultDoc,
   FirestoreCollectionsMap,
-  FirestoreCollectionsNames,
-  FullCheck,
-  FullDefect,
-  IncidentDoc,
-  SimplifiedUser
+  FirestoreCollectionsNames
 } from "@/globals/firestore/firestore.model"
 import type {
   SearchPayloads,
@@ -226,117 +220,4 @@ export const getFirestoreCollectionChunks = async <
   })
 
   return data
-}
-
-const getDefectsUsersIds = (
-  defects: DocWithID<FaultDoc>[] | DocWithID<IncidentDoc>[]
-) => {
-  if (!defects.length) {
-    return []
-  }
-
-  return defects.flatMap(({ driverId, resolutionUserId }) =>
-    resolutionUserId ? [driverId, resolutionUserId] : [driverId]
-  )
-}
-
-type GetFullDefectsProps<DefectDoc extends FaultDoc | IncidentDoc> = {
-  defects: DocWithID<DefectDoc>[]
-  usersMap: Record<string, Omit<SimplifiedUser, "id">>
-}
-const getFullDefects = <DefectDoc extends FaultDoc | IncidentDoc>({
-  defects,
-  usersMap
-}: GetFullDefectsProps<DefectDoc>): DocWithID<FullDefect<DefectDoc>>[] =>
-  defects.map(({ resolutionUserId, driverId, ...defect }) => {
-    const fullDefect: DocWithID<FullDefect<DefectDoc>> = {
-      ...defect,
-      driver: { id: driverId, ...usersMap[driverId] }
-    }
-
-    const resolutionUser = resolutionUserId
-      ? usersMap[resolutionUserId]
-      : undefined
-
-    if (resolutionUserId && resolutionUser) {
-      fullDefect.resolutionUser = { id: resolutionUserId, ...resolutionUser }
-    }
-
-    return fullDefect
-  })
-
-export const getFullCheck = async (
-  checkId: string
-): Promise<FullCheck | null> => {
-  const checkData = await getFirestoreDoc({
-    collectionId: "checks",
-    docId: checkId
-  })
-
-  if (!checkData) {
-    return null
-  }
-
-  const { driverId, ...check } = checkData
-
-  const faultsPromise = check.faultsCount
-    ? getFirestoreDocs({
-        collectionId: "faults",
-        filters: [["checkId", "==", checkId]]
-      })
-    : Promise.resolve([])
-
-  const incidentsPromise = check.incidentsCount
-    ? getFirestoreDocs({
-        collectionId: "incidents",
-        filters: [["checkId", "==", checkId]]
-      })
-    : Promise.resolve([])
-
-  const [faults, incidents] = await Promise.all([
-    faultsPromise,
-    incidentsPromise
-  ])
-
-  const faultsUsersIds = getDefectsUsersIds(faults)
-  const incidentsUsersIds = getDefectsUsersIds(incidents)
-
-  const usersIdsSet = new Set([
-    driverId,
-    ...faultsUsersIds,
-    ...incidentsUsersIds
-  ])
-
-  const users = await getFirestoreDocs({
-    collectionId: "users",
-    filters: [[documentId(), "in", [...usersIdsSet]]]
-  })
-
-  const usersMap = users.reduce(
-    (acc, user) => {
-      const { id, firstName, lastName } = user
-
-      acc[id] = {
-        firstName,
-        lastName
-      }
-
-      return acc
-    },
-    {} as Record<string, Omit<SimplifiedUser, "id">>
-  )
-
-  const driver = usersMap[driverId]
-
-  return {
-    ...check,
-    driver: {
-      firstName: driver?.firstName || "",
-      lastName: driver?.lastName || "",
-      id: driverId
-    },
-    id: checkId,
-    faults: getFullDefects({ defects: faults, usersMap }),
-    incidents: getFullDefects({ defects: incidents, usersMap })
-  }
 }

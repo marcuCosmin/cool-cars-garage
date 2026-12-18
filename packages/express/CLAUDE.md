@@ -67,15 +67,17 @@ endpoints; no client touches Firestore directly.
   `driver`/`manager` explicit. **Add every new route here.** Unauthenticated
   routes go in `publicPaths`.
 - **Layer 2 — object (ownership).** When a resource is addressed by `:id` and a
-  role may only touch its own, load it in the handler and call the ownership
-  helper `assertOwnership(resource, caller, { ownerField })` → 403 otherwise.
+  role may only touch its own, load it in the handler and call
+  `hasOwnership({ resource, user, ownerField })` (`src/utils/has-ownership.ts`);
+  on `false` the handler responds 403.
   Keep it out of the middleware (it needs the resource's shape). This is also
   where future `tenant_id` scoping will live.
 - **Owner identity always comes from `req.authorizedUser` (the token)** — never
   from the client body/query. `/me` and `/mine` derive the owner from the token.
 - **Never grant self-access via `/resource/:id`.** A `:id` allow-list entry
   compiles to `^/resource/[^/]+$` and matches *any* id — use the literal `/me`
-  or `/mine` entry instead.
+  or `/mine` entry instead. A `:id` entry is fine when the handler checks
+  ownership (Layer 2), e.g. `GET /checks/:id`.
 
 ## Handlers
 

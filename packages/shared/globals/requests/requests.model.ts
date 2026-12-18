@@ -4,6 +4,7 @@ import type {
   DocWithID,
   FirestoreCollectionsMap,
   FirestoreCollectionsNames,
+  FullCheck,
   ReportsQuestionsCategory,
   ReportsQuestionsDoc,
   User
@@ -132,6 +133,12 @@ export type ReportsConfigCategoryParams = {
 }
 
 export type GetReportsConfigResponse = ReportsQuestionsDoc
+
+export type ChecksIdParams = {
+  id: string
+}
+
+export type GetCheckResponse = FullCheck
 
 export type UpdateReportsConfigPayload = ReportsQuestionsDoc
 

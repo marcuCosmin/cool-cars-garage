@@ -1,5 +1,12 @@
 import path from "path"
 
+import {
+  buildFullCheck,
+  buildFullDefects,
+  getSimplifiedUser,
+  getSimplifiedUsersMap
+} from "@/utils/build-full-check"
+
 import type {
   ExportResult,
   GeneratedExportFile,
@@ -10,15 +17,11 @@ import type {
 import { generatePDF } from "../utils/exports.pdf.utils"
 
 import {
-  buildFullCheck,
-  buildFullDefects,
   getCheckFilename,
   getChecksRangeName,
   getDefectsAttachmentFiles,
   getDefectsAttachmentResults,
-  getDefectsByCheckIds,
-  getSimplifiedUser,
-  getSimplifiedUsersMap
+  getDefectsByCheckIds
 } from "./exports.checks.utils"
 
 import {
