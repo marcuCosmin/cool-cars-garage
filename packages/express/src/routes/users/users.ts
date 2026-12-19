@@ -1,13 +1,14 @@
 import { Router } from "express"
 import cors from "cors"
 
-import { handleUserReinvitation } from "./reinvite/post"
-import { handleAuthTokenGeneration } from "./generate-auth-token/get"
-import { handleGetRequest } from "./get"
-import { handleUserPostRequest } from "./post"
-import { handleDeleteRequest } from "./delete"
-import { handleUserPatchRequest } from "./patch"
-import { handleUserRegistration } from "./register/post"
+import { handleUsersGet } from "./users.get"
+import { handleUsersPost } from "./users.post"
+import { handleUsersPatch } from "./users.patch"
+import { handleUsersDelete } from "./users.delete"
+import { handleUsersReinvitePost } from "./reinvite/users.reinvite.post"
+import { handleUsersRegisterPost } from "./register/users.register.post"
+import { handleUsersGenerateAuthTokenGet } from "./generate-auth-token/users.generate-auth-token.get"
+import { handleUsersUpdateActiveStatePost } from "./update-active-state/users.update-active-state.post"
 
 export const usersRouter = Router()
 
@@ -15,52 +16,51 @@ usersRouter.options("/", cors({ origin: process.env.ALLOWED_ORIGIN }))
 usersRouter.get(
   "/",
   cors({ origin: process.env.ALLOWED_ORIGIN }),
-  handleGetRequest
+  handleUsersGet
 )
 usersRouter.post(
   "/",
   cors({ origin: process.env.ALLOWED_ORIGIN }),
-  handleUserPostRequest
+  handleUsersPost
 )
 usersRouter.delete(
   "/",
   cors({ origin: process.env.ALLOWED_ORIGIN }),
-  handleDeleteRequest
+  handleUsersDelete
 )
 usersRouter.patch(
   "/",
   cors({ origin: process.env.ALLOWED_ORIGIN }),
-  handleUserPatchRequest
+  handleUsersPatch
 )
 
 usersRouter.options("/reinvite", cors({ origin: process.env.ALLOWED_ORIGIN }))
 usersRouter.post(
   "/reinvite",
   cors({ origin: process.env.ALLOWED_ORIGIN }),
-  handleUserReinvitation
+  handleUsersReinvitePost
 )
 
 usersRouter.options("/register", cors({ origin: process.env.ALLOWED_ORIGIN }))
 usersRouter.post(
   "/register",
   cors({ origin: process.env.ALLOWED_ORIGIN }),
-  handleUserRegistration
+  handleUsersRegisterPost
 )
 
 usersRouter.options("/generate-auth-token", cors({ origin: "*" }))
 usersRouter.get(
   "/generate-auth-token",
   cors({ origin: "*" }),
-  handleAuthTokenGeneration
+  handleUsersGenerateAuthTokenGet
 )
 
 usersRouter.options(
   "/update-active-state",
   cors({ origin: process.env.ALLOWED_ORIGIN })
 )
-import { handleUserActiveStateUpdate } from "./update-active-state/post"
 usersRouter.post(
   "/update-active-state",
   cors({ origin: process.env.ALLOWED_ORIGIN }),
-  handleUserActiveStateUpdate
+  handleUsersUpdateActiveStatePost
 )

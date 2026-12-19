@@ -1,7 +1,4 @@
 import { firestore } from "@/backend/firebase/config"
-
-import { getFormValidationResult } from "@/utils/get-form-validation-result"
-
 import {
   userCreateFields,
   type UserCreateData
@@ -12,11 +9,12 @@ import type {
   MechanicUser
 } from "@/globals/firestore/firestore.model"
 
+import { getFormValidationResult } from "@/utils/get-form-validation-result"
 import type { Request, Response } from "@/models"
 
-import { getUserDocData, inviteUser, isEmailUsed } from "./utils"
+import { getUserDocData, inviteUser, isEmailUsed } from "./users.utils"
 
-export const handleUserPostRequest = async (
+export const handleUsersPost = async (
   req: Request<undefined, CreateUserResponse, Partial<UserCreateData>>,
   res: Response<CreateUserResponse>
 ) => {

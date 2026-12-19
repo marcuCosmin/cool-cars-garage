@@ -5,7 +5,7 @@ import { getAuthUser } from "@/backend/firebase/utils"
 
 import type { Request } from "@/models"
 
-export const handleAuthTokenGeneration = async (
+export const handleUsersGenerateAuthTokenGet = async (
   req: Request,
   res: Response
 ) => {

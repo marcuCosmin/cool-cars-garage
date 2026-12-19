@@ -1,6 +1,6 @@
 import express from "express"
 
-import { usersRouter } from "@/routes/users"
+import { usersRouter } from "@/routes/users/users"
 import { carsRouter } from "@/routes/cars/cars"
 import { reportsConfigRouter } from "@/routes/reports-config/reports-config"
 import { checksRouter } from "@/routes/checks/checks"

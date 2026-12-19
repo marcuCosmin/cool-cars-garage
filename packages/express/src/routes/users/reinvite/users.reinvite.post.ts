@@ -2,14 +2,13 @@ import { type Request } from "express"
 
 import { getFirestoreDocs } from "@/backend/firebase/utils"
 import { firestore } from "@/backend/firebase/config"
+import type { ReiniviteUserPayload } from "@/globals/requests/requests.model"
 
 import type { Response } from "@/models"
 
-import type { ReiniviteUserPayload } from "@/globals/requests/requests.model"
+import { inviteUser } from "../users.utils"
 
-import { inviteUser } from "../utils"
-
-export const handleUserReinvitation = async (
+export const handleUsersReinvitePost = async (
   req: Request<undefined, undefined, ReiniviteUserPayload>,
   res: Response
 ) => {

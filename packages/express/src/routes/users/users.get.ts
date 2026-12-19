@@ -1,8 +1,5 @@
 import { firebaseAuth } from "@/backend/firebase/config"
 import { getFirestoreDocs } from "@/backend/firebase/utils"
-
-import type { Request, Response } from "@/models"
-
 import type { GetUsersResponse } from "@/globals/requests/requests.model"
 import type {
   AuthUser,
@@ -11,7 +8,9 @@ import type {
   User
 } from "@/globals/firestore/firestore.model"
 
-export const handleGetRequest = async (
+import type { Request, Response } from "@/models"
+
+export const handleUsersGet = async (
   req: Request,
   res: Response<GetUsersResponse>
 ) => {

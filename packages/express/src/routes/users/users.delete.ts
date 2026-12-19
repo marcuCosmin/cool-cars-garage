@@ -6,10 +6,9 @@ import {
   getFirestoreDoc,
   getFirestoreDocs
 } from "@/backend/firebase/utils"
-
 import type { DeleteUserQueryParams } from "@/globals/requests/requests.model"
 
-export const handleDeleteRequest = async (
+export const handleUsersDelete = async (
   req: Request<undefined, undefined, undefined, DeleteUserQueryParams>,
   res: Response
 ) => {

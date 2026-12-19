@@ -1,11 +1,10 @@
 import { firebaseAuth } from "@/backend/firebase/config"
 import { getAuthUser } from "@/backend/firebase/utils"
+import type { UserActiveStateUpdatePayload } from "@/globals/requests/requests.model"
 
 import type { Request, Response } from "@/models"
 
-import type { UserActiveStateUpdatePayload } from "@/globals/requests/requests.model"
-
-export const handleUserActiveStateUpdate = async (
+export const handleUsersUpdateActiveStatePost = async (
   req: Request<undefined, undefined, UserActiveStateUpdatePayload>,
   res: Response
 ) => {

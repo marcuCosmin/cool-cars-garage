@@ -4,11 +4,6 @@ import {
   getFirestoreDocs
 } from "@/backend/firebase/utils"
 import { firebaseAuth, firestore } from "@/backend/firebase/config"
-
-import { getFormValidationResult } from "@/utils/get-form-validation-result"
-
-import type { Request, Response } from "@/models"
-
 import { userEditFields, type UserEditData } from "@/globals/forms/forms.const"
 import type {
   DocWithID,
@@ -19,7 +14,10 @@ import type {
 } from "@/globals/firestore/firestore.model"
 import type { CreateUserResponse } from "@/globals/requests/requests.model"
 
-import { getUserDocData, inviteUser, isEmailUsed } from "./utils"
+import { getFormValidationResult } from "@/utils/get-form-validation-result"
+import type { Request, Response } from "@/models"
+
+import { getUserDocData, inviteUser, isEmailUsed } from "./users.utils"
 
 type UserAccessProps = {
   uid: User["uid"]
@@ -66,7 +64,7 @@ const revokeUserAccess = async ({
   }
 }
 
-export const handleUserPatchRequest = async (
+export const handleUsersPatch = async (
   req: Request<undefined, CreateUserResponse, Partial<UserEditData>>,
   res: Response<CreateUserResponse>
 ) => {
