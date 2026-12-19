@@ -12,15 +12,10 @@ export const handleChecksIdGet = async (
   req: Request<ChecksIdParams>,
   res: Response<GetCheckResponse>
 ) => {
-  const { id } = req.params
-
-  if (id.includes("/")) {
-    res.status(404).json({ error: "Check not found" })
-
-    return
-  }
-
-  const check = await getFirestoreDoc({ collection: "checks", docId: id })
+  const check = await getFirestoreDoc({
+    collection: "checks",
+    docId: req.params.id
+  })
 
   if (!check) {
     res.status(404).json({ error: "Check not found" })

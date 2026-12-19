@@ -84,6 +84,9 @@ endpoints; no client touches Firestore directly.
 - Signature: `handleX(req: Request<Params, ResBody, ReqBody, ReqQuery>, res:
   Response<ResBody>)` from `src/models.ts`; `req.authorizedUser` is set by the
   middleware.
+- Path params are safe to use as Firestore doc IDs: `path-segments-middleware.ts`
+  rejects any URL segment that decodes to contain `/` or is `.`/`..` (404), or
+  can't be decoded (400), before routing. Don't re-check this in handlers.
 - Validate at the top; on failure `res.status(400).json({ error, details? })`
   and return. Use `getFormValidationResult` for form-schema payloads.
 - Success: `res.status(200).json(...)`. Throw for unexpected errors →

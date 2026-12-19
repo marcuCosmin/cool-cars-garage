@@ -8,6 +8,7 @@ import { filesRouter } from "@/routes/files"
 import { wappWebhook } from "@/routes/wapp-webhook"
 import { exportsRouter } from "@/routes/exports/exports"
 
+import { pathSegmentsMiddleware } from "@/middlewares/path-segments-middleware"
 import { authorizationMiddleware } from "@/middlewares/authorization-middleware"
 import { errorMiddleware } from "@/middlewares/error-middleware"
 
@@ -15,6 +16,7 @@ const app = express()
 const port = process.env.PORT
 const host = process.env.HOST
 
+app.use(pathSegmentsMiddleware)
 app.use(express.json())
 app.use(authorizationMiddleware)
 
