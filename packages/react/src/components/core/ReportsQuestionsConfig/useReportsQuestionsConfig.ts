@@ -1,4 +1,5 @@
 import { useState } from "react"
+import { useQueryClient } from "@tanstack/react-query"
 
 import { updateReportsConfig } from "@/api/api.utils"
 
@@ -32,11 +33,18 @@ export const useReportsQuestionsConfig = ({
   category,
   categoryConfig
 }: UseReportsQuestionsConfigProps) => {
-  const [questions, setQuestions] = useState<DocWithID<ReportsQuestion>[]>(
-    categoryConfig.questions
-  )
+  const queryClient = useQueryClient()
+  const [drafts, setDrafts] = useState<
+    Partial<Record<ReportsQuestionsCategory, DocWithID<ReportsQuestion>[]>>
+  >({})
 
-  const { isLoading: isSaveLoading, mutate: saveQuestions } = useAppMutation({
+  const questions = drafts[category] ?? categoryConfig.questions
+
+  const setQuestions = (newQuestions: DocWithID<ReportsQuestion>[]) => {
+    setDrafts(prev => ({ ...prev, [category]: newQuestions }))
+  }
+
+  const { isLoading: isSaveLoading, mutate } = useAppMutation({
     mutationFn: () =>
       updateReportsConfig({
         category,
@@ -50,6 +58,20 @@ export const useReportsQuestionsConfig = ({
         )
       })
   })
+
+  const saveQuestions = async () => {
+    const { error } = await mutate()
+
+    if (error) {
+      return
+    }
+
+    queryClient.setQueryData<ReportsCategoryConfig>(
+      ["/reports-questions-config", category],
+      { questions }
+    )
+    setDrafts(prev => ({ ...prev, [category]: undefined }))
+  }
 
   const hasChanges =
     categoryConfig.questions.length !== questions.length ||
