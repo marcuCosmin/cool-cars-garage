@@ -1,14 +1,11 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit"
-
-import { getFirestoreDoc } from "@/firebase/firebase.utils"
 import type { User as FirebaseUser } from "firebase/auth"
 
-import type { AuthUser } from "@/globals/firestore/firestore.model"
+import type { GetUsersMeResponse } from "@/globals/requests/requests.model"
 
-type UserState = Pick<
-  AuthUser,
-  "uid" | "email" | "firstName" | "lastName" | "role"
-> & {
+import { getUsersPersonalData } from "@/api/api.utils"
+
+type UserState = GetUsersMeResponse & {
   isLoading: boolean
   error?: string
 }
@@ -23,30 +20,12 @@ const initialState: UserState = {
   error: ""
 }
 
-const handleUserInit = async (user: FirebaseUser | null) => {
+const handleUserInit = (user: FirebaseUser | null) => {
   if (!user) {
     return
   }
 
-  const { uid, email } = user
-  const userDoc = await getFirestoreDoc({
-    collectionId: "users",
-    docId: uid
-  })
-
-  if (!userDoc) {
-    return
-  }
-
-  const { role, firstName, lastName } = userDoc
-
-  return {
-    uid,
-    email: email as string,
-    role,
-    firstName,
-    lastName
-  }
+  return getUsersPersonalData()
 }
 
 export const initUserData = createAsyncThunk(

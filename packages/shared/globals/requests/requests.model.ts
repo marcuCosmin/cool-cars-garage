@@ -1,4 +1,5 @@
 import type {
+  AuthUser,
   CarDoc,
   DefectType,
   DocWithID,
@@ -119,6 +120,11 @@ export type DeleteUserQueryParams = Pick<User, "uid">
 export type GetUsersResponse = {
   users: User[]
 }
+
+export type GetUsersMeResponse = Pick<
+  AuthUser,
+  "uid" | "email" | "firstName" | "lastName" | "role"
+>
 
 export type UserActiveStateUpdatePayload = Pick<User, "uid" | "isActive">
 

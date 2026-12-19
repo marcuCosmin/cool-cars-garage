@@ -32,6 +32,12 @@ export const getAllUsers = async () => {
   return response.users
 }
 
+export const getUsersPersonalData = () =>
+  executeApiRequest({
+    path: "/users/me",
+    method: "GET"
+  })
+
 export const getCars = () =>
   executeApiRequest({
     path: "/cars",

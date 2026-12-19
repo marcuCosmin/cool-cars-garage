@@ -2,6 +2,7 @@ import { Router } from "express"
 import cors from "cors"
 
 import { handleUsersGet } from "./users.get"
+import { handleUsersMeGet } from "./me/users.me.get"
 import { handleUsersPost } from "./users.post"
 import { handleUsersPatch } from "./users.patch"
 import { handleUsersDelete } from "./users.delete"
@@ -18,6 +19,13 @@ usersRouter.get(
   cors({ origin: process.env.ALLOWED_ORIGIN }),
   handleUsersGet
 )
+usersRouter.options("/me", cors({ origin: process.env.ALLOWED_ORIGIN }))
+usersRouter.get(
+  "/me",
+  cors({ origin: process.env.ALLOWED_ORIGIN }),
+  handleUsersMeGet
+)
+
 usersRouter.post(
   "/",
   cors({ origin: process.env.ALLOWED_ORIGIN }),
