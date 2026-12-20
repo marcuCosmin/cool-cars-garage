@@ -14,6 +14,7 @@ import type {
   UserActiveStateUpdatePayload,
   GetUsersResponse,
   GetUsersMeResponse,
+  GetUsersOptionsResponse,
   GetCarsResponse,
   GetCarsOptionsResponse,
   GetReportsConfigResponse,
@@ -58,6 +59,11 @@ type AuthTokenResponse = {
 type ApiConfig =
   | { path: "/users"; method: "GET"; response: GetUsersResponse }
   | { path: "/users/me"; method: "GET"; response: GetUsersMeResponse }
+  | {
+      path: "/users/options"
+      method: "GET"
+      response: GetUsersOptionsResponse
+    }
   | {
       path: "/users"
       method: "POST"

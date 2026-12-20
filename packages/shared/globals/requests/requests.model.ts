@@ -8,7 +8,8 @@ import type {
   FullCheck,
   ReportsQuestionsCategory,
   ReportsQuestionsDoc,
-  User
+  User,
+  UserDoc
 } from "../firestore/firestore.model"
 
 export type SearchQueriesOperators =
@@ -125,6 +126,10 @@ export type GetUsersMeResponse = Pick<
   AuthUser,
   "uid" | "email" | "firstName" | "lastName" | "role"
 >
+
+type UserOption = Pick<DocWithID<UserDoc>, "id" | "firstName" | "lastName">
+
+export type GetUsersOptionsResponse = UserOption[]
 
 export type UserActiveStateUpdatePayload = Pick<User, "uid" | "isActive">
 

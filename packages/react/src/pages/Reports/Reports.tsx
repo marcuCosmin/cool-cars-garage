@@ -2,12 +2,9 @@ import { useQuery } from "@tanstack/react-query"
 import { BoxArrowInUpRight } from "react-bootstrap-icons"
 import { useNavigate } from "react-router"
 
-import { getCarsOptions } from "@/api/api.utils"
+import { getCarsOptions, getUsersOptions } from "@/api/api.utils"
 
-import {
-  getFirestoreCollectionChunks,
-  getFirestoreDocs
-} from "@/firebase/firebase.utils"
+import { getFirestoreCollectionChunks } from "@/firebase/firebase.utils"
 
 import { useModalContext } from "@/contexts/Modal/Modal.context"
 
@@ -20,13 +17,10 @@ import type {
 } from "@/components/core/DataView/DataView.model"
 
 import { councils } from "@/globals/constants"
+import { formatUserName } from "@/globals/utils/formatUserName"
 
 import type { CheckRawListItem } from "@/globals/dataLists/dataLists.model"
-import type {
-  CheckDoc,
-  DocWithID,
-  UserDoc
-} from "@/globals/firestore/firestore.model"
+import type { CheckDoc } from "@/globals/firestore/firestore.model"
 
 const checkDataListItemMetadataConfig: DataListItemMetadataConfig<CheckRawListItem> =
   {
@@ -48,8 +42,8 @@ export const Reports = () => {
   const navigate = useNavigate()
   const { setModalProps } = useModalContext()
   const { data: users = [], isLoading: areUsersLoading } = useQuery({
-    queryKey: ["/users-docs"],
-    queryFn: () => getFirestoreDocs({ collectionId: "users" }),
+    queryKey: ["/users/options"],
+    queryFn: getUsersOptions,
     staleTime: Infinity
   })
   const { data: cars = [], isLoading: areCarsLoading } = useQuery({
@@ -77,8 +71,8 @@ export const Reports = () => {
       label: "Driver",
       field: "driverId",
       type: "select",
-      options: users.map(({ firstName, lastName, id }) => ({
-        label: `${firstName} ${lastName}`,
+      options: users.map(({ id, firstName, lastName }) => ({
+        label: formatUserName({ firstName, lastName }),
         value: id
       })),
       disabled: !users.length,
@@ -162,11 +156,8 @@ export const Reports = () => {
         check.odoReading.unit
       }`
 
-      const userData = users.find(
-        user => user.id === check.driverId
-      ) as DocWithID<UserDoc>
-      const { firstName, lastName } = userData
-      const driver = `${firstName} ${lastName}`
+      const driverData = users.find(({ id }) => id === check.driverId)
+      const driver = driverData ? formatUserName(driverData) : "Unknown user"
 
       return {
         id: check.id,

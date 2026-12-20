@@ -38,6 +38,12 @@ export const getUsersPersonalData = () =>
     method: "GET"
   })
 
+export const getUsersOptions = () =>
+  executeApiRequest({
+    path: "/users/options",
+    method: "GET"
+  })
+
 export const getCars = () =>
   executeApiRequest({
     path: "/cars",

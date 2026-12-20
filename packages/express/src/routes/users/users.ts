@@ -3,6 +3,7 @@ import cors from "cors"
 
 import { handleUsersGet } from "./users.get"
 import { handleUsersMeGet } from "./me/users.me.get"
+import { handleUsersOptionsGet } from "./options/users.options.get"
 import { handleUsersPost } from "./users.post"
 import { handleUsersPatch } from "./users.patch"
 import { handleUsersDelete } from "./users.delete"
@@ -24,6 +25,12 @@ usersRouter.get(
   "/me",
   cors({ origin: process.env.ALLOWED_ORIGIN }),
   handleUsersMeGet
+)
+usersRouter.options("/options", cors({ origin: process.env.ALLOWED_ORIGIN }))
+usersRouter.get(
+  "/options",
+  cors({ origin: process.env.ALLOWED_ORIGIN }),
+  handleUsersOptionsGet
 )
 
 usersRouter.post(
