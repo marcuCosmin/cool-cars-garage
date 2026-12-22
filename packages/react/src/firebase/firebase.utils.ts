@@ -1,9 +1,6 @@
 import {
-  doc,
   collection,
-  getDoc,
   getDocs,
-  deleteDoc,
   orderBy,
   startAfter,
   limit,
@@ -49,30 +46,6 @@ export const signInUserAfterCreation = (authToken: string) =>
   signInWithCustomToken(firebaseAuth, authToken)
 
 export const signOutUser = () => signOut(firebaseAuth)
-
-type GetFirestoreDocProps<T extends FirestoreCollectionsNames> = {
-  collectionId: T
-  docId: string
-}
-
-export const getFirestoreDoc = async <T extends FirestoreCollectionsNames>({
-  collectionId,
-  docId
-}: GetFirestoreDocProps<T>) => {
-  const docRef = doc(firestore, collectionId, docId)
-  const docSnapshot = await getDoc(docRef)
-
-  if (!docSnapshot.exists()) {
-    return null
-  }
-
-  const data = docSnapshot.data() as FirestoreCollectionsMap[T]
-
-  return {
-    ...data,
-    id: docSnapshot.id
-  }
-}
 
 type GetFirestoreDocsProps<T extends FirestoreCollectionsNames> = SearchPayload<
   T,
@@ -128,20 +101,6 @@ async function getFirestoreDocs<T extends FirestoreCollectionsNames>({
   })
 
   return data
-}
-
-type DeleteFirestoreDocProps = {
-  collection: string
-  document: string
-}
-
-export const deleteFirestoreDoc = async ({
-  collection,
-  document
-}: DeleteFirestoreDocProps) => {
-  const path = doc(firestore, collection, document)
-
-  await deleteDoc(path)
 }
 
 const getFirestoreFiltersFromQueryKey = <

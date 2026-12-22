@@ -104,14 +104,14 @@ export const signInFormFields: FormFieldsSchema<SignInFormData> = {
   }
 }
 
-export type SignUpFormData = SignInFormData
+export type SignUpFormData = Pick<SignInFormData, "password">
 
 export type SignUpData = SignUpFormData & {
   invitationId: string
 }
 
 export const signUpFormFields: FormFieldsSchema<SignUpFormData> = {
-  ...signInFormFields
+  password: signInFormFields.password
 }
 
 export type ResolveDefectFields = {

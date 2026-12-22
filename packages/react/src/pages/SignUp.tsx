@@ -1,6 +1,6 @@
 import { useSearchParams } from "react-router"
 
-import { SignUp as SignUpCore } from "@/components/core/SignUp/SignUp"
+import { SignUpForm } from "@/components/core/SignUp/SignUpForm"
 
 import { NotFound } from "@/components/core/NotFound"
 
@@ -12,5 +12,5 @@ export const SignUp = () => {
     return <NotFound />
   }
 
-  return <SignUpCore invitationId={invitationId} />
+  return <SignUpForm invitationId={invitationId} />
 }

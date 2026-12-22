@@ -26,16 +26,17 @@ export const handleUsersRegisterPost = async (
     return
   }
 
-  const { email, password } = registerPayload
+  const { password } = registerPayload
 
   const invitation = await getFirestoreDoc({
     collection: "invitations",
     docId: invitationId
   })
 
-  if (!invitation?.isActive || invitation.email !== email) {
+  if (!invitation?.isActive) {
     res.status(400).json({
-      error: "Invalid invitation id"
+      error:
+        "This invitation is no longer available, ask your manager for a new one"
     })
 
     return
@@ -43,8 +44,8 @@ export const handleUsersRegisterPost = async (
 
   await firebaseAuth.createUser({
     uid: invitation.uid,
-    email: email as string,
-    password: password as string
+    email: invitation.email,
+    password
   })
 
   const authToken = await firebaseAuth.createCustomToken(invitation.uid)

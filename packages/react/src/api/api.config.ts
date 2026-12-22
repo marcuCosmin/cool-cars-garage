@@ -6,7 +6,6 @@ import type {
   UserCreateData,
   SignUpData,
   UserEditData,
-  SignUpFormData,
   ResolveDefectFields
 } from "@/globals/forms/forms.const"
 import type {
@@ -82,14 +81,8 @@ type ApiConfig =
   | {
       path: "/users/register"
       method: "POST"
-      payload: SignUpFormData
-      response: RegisterUserResponse
-    }
-  | {
-      path: "/users/create-from-invitation"
-      method: "POST"
       payload: SignUpData
-      response: ApiDataResponse
+      response: RegisterUserResponse
     }
   | {
       path: "/users/update-active-state"

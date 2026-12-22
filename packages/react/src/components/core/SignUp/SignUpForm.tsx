@@ -13,21 +13,14 @@ import {
   type SignUpFormData
 } from "@/globals/forms/forms.const"
 
-import type { Invitation } from "./SignUp.model"
-
 type SignUpFormProps = {
-  invitation: Invitation
+  invitationId: string
 }
 
-export const SignUpForm = ({ invitation }: SignUpFormProps) => {
+export const SignUpForm = ({ invitationId }: SignUpFormProps) => {
   const fields = extendFormFields({
     fieldsSchema: signUpFormFields,
     additionalFieldsProps: {
-      email: {
-        label: "Email",
-        defaultValue: invitation.email,
-        disabled: true
-      },
       password: {
         label: "Password"
       }
@@ -39,7 +32,7 @@ export const SignUpForm = ({ invitation }: SignUpFormProps) => {
   const action = async (data: SignUpFormData) => {
     const response = await registerUser({
       ...data,
-      invitationId: invitation.id
+      invitationId
     })
 
     if (response.authToken) {
