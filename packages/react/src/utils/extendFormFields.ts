@@ -1,15 +1,15 @@
 import type {
-  DocWithID,
-  FirestoreCollectionsMap,
-  FirestoreCollectionsNames
-} from "@/globals/firestore/firestore.model"
-import type {
   FormData,
   FormFieldsSchema,
   FormSelectProps
 } from "@/globals/forms/forms.models"
 import type { DistributiveOmit } from "@/globals/model"
-import type { SearchPayloads } from "@/globals/requests/requests.model"
+
+import type {
+  SelectOption,
+  SelectOptionsCollection,
+  SelectOptionsDeclaration
+} from "@/components/basic/Form/FormSelectField.utils"
 
 import type {
   ExtendedFormDateComponentProps,
@@ -34,20 +34,21 @@ type FormDateAdditionalProps<T extends FormData> = Omit<
 >
 
 type FormSelectDynamicOptionsAdditionalProps<
-  Collection extends FirestoreCollectionsNames
+  Collection extends SelectOptionsCollection
 > = {
-  getValue: (doc: DocWithID<FirestoreCollectionsMap[Collection]>) => string
-  getLabel: (doc: DocWithID<FirestoreCollectionsMap[Collection]>) => string
+  getValue: (option: SelectOption<Collection>) => string
+  getLabel: (option: SelectOption<Collection>) => string
 }
 type FormSelectStaticOptionsAdditionalProps<
   Data extends FormData,
   Key extends keyof Data
 > = Record<Data[Key] & string, { label: string }>
 export type FormSelectDynamicOptions<
-  Collection extends FirestoreCollectionsNames,
+  Collection extends SelectOptionsCollection,
   Extended extends boolean
 > = Extended extends true
-  ? FormSelectDynamicOptionsAdditionalProps<Collection> & SearchPayloads
+  ? FormSelectDynamicOptionsAdditionalProps<Collection> &
+      SelectOptionsDeclaration<Collection>
   : FormSelectDynamicOptionsAdditionalProps<Collection>
 type FormSelectStaticOptions<
   Data extends FormData,
@@ -56,19 +57,41 @@ type FormSelectStaticOptions<
 > = Extended extends true
   ? { label: string; value: Data[Key] }
   : FormSelectStaticOptionsAdditionalProps<Data, Key>
+type FormSelectFieldWith<
+  Data extends FormData,
+  Key extends keyof Data,
+  Options
+> = FormSelectProps<Data, Key> & { options: Options }
+type FormSelectFieldStaticOptions<
+  Data extends FormData,
+  Key extends keyof Data,
+  Field
+> =
+  Field extends FormSelectFieldWith<Data, Key, readonly unknown[]>
+    ? FormSelectStaticOptions<Data, Key, false>
+    : never
+type FormSelectFieldDynamicOptions<
+  Data extends FormData,
+  Key extends keyof Data,
+  Field,
+  Extended extends boolean
+> = {
+  [Collection in SelectOptionsCollection]: Field extends FormSelectFieldWith<
+    Data,
+    Key,
+    SelectOptionsDeclaration<Collection>
+  >
+    ? FormSelectDynamicOptions<Collection, Extended>
+    : never
+}[SelectOptionsCollection]
 type FormSelectOptions<
   Data extends FormData,
   Key extends keyof Data,
   Schema extends FormFieldsSchema<Data>,
   Extended extends boolean
 > =
-  Schema[Key] extends FormSelectProps<Data, Key>
-    ? Schema[Key]["options"] extends {
-        collectionId: infer Collection extends FirestoreCollectionsNames
-      }
-      ? FormSelectDynamicOptions<Collection, Extended>
-      : FormSelectStaticOptions<Data, Key, false>
-    : never
+  | FormSelectFieldStaticOptions<Data, Key, Schema[Key]>
+  | FormSelectFieldDynamicOptions<Data, Key, Schema[Key], Extended>
 
 type FormSelectAdditionalProps<
   Data extends FormData,

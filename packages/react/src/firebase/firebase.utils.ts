@@ -81,13 +81,13 @@ type GetFirestoreDocsProps<T extends FirestoreCollectionsNames> = SearchPayload<
   lastRefValue?: any
 }
 
-export function getFirestoreDocs<T extends FirestoreCollectionsNames>(
+function getFirestoreDocs<T extends FirestoreCollectionsNames>(
   props: GetFirestoreDocsProps<T>
 ): Promise<DocWithID<FirestoreCollectionsMap[T]>[]>
-export function getFirestoreDocs(
+function getFirestoreDocs(
   props: SearchPayloads & { lastRefValue?: any }
 ): Promise<DocWithID<FirestoreCollectionsMap[FirestoreCollectionsNames]>[]>
-export async function getFirestoreDocs<T extends FirestoreCollectionsNames>({
+async function getFirestoreDocs<T extends FirestoreCollectionsNames>({
   collectionId,
   filters,
   cap,

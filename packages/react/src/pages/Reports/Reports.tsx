@@ -43,7 +43,7 @@ export const Reports = () => {
   const { setModalProps } = useModalContext()
   const { data: users = [], isLoading: areUsersLoading } = useQuery({
     queryKey: ["/users/options"],
-    queryFn: getUsersOptions,
+    queryFn: () => getUsersOptions(),
     staleTime: Infinity
   })
   const { data: cars = [], isLoading: areCarsLoading } = useQuery({

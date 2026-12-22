@@ -7,7 +7,6 @@ import type {
   FormToggleProps
 } from "@/globals/forms/forms.models"
 import type { FileEntityType } from "@/globals/requests/requests.model"
-import type { FirestoreCollectionsNames } from "@/globals/firestore/firestore.model"
 
 import type { DatePickerProps } from "@/components/basic/DatePicker"
 import type { FileInputProps } from "@/components/basic/FileInput"
@@ -16,6 +15,8 @@ import type { SelectProps } from "@/components/basic/Select"
 import type { ToggleProps } from "@/components/basic/Toggle"
 
 import type { FormFieldComponentProps } from "./components/basic/Form/Form.models"
+
+import type { SelectOptionsCollection } from "./components/basic/Form/FormSelectField.utils"
 
 import type { FormSelectDynamicOptions } from "./utils/extendFormFields"
 
@@ -45,7 +46,7 @@ export type ExtendedFormSelectProps<T extends FormData> = FormFieldOwnProps<
     defaultValue?: string
     options:
       | SelectProps["options"]
-      | FormSelectDynamicOptions<FirestoreCollectionsNames, true>
+      | FormSelectDynamicOptions<SelectOptionsCollection, true>
   }
 export type ExtendedFormToggleProps<T extends FormData> =
   FormFieldOwnProps<ToggleProps> &

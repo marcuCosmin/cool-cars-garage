@@ -1,15 +1,16 @@
 import { useQuery } from "@tanstack/react-query"
 
 import type { FormData } from "@/globals/forms/forms.models"
-import type { FirestoreCollectionsNames } from "@/globals/firestore/firestore.model"
-
-import { getFirestoreDocs } from "@/firebase/firebase.utils"
 
 import type { FormSelectDynamicOptions } from "@/utils/extendFormFields"
 
 import type { ExtendedFormSelectProps } from "@/models"
 
 import type { FormFieldComponentProps } from "./Form.models"
+import {
+  fetchSelectOptions,
+  type SelectOptionsCollection
+} from "./FormSelectField.utils"
 
 import { Select, type SelectProps } from "../Select"
 
@@ -22,18 +23,13 @@ export const FormSelectField = ({
 }: FormSelectFieldProps) => {
   const isStatic = Array.isArray(options)
   const dynamicOptions = options as FormSelectDynamicOptions<
-    FirestoreCollectionsNames,
+    SelectOptionsCollection,
     true
   >
 
   const { data = [], isLoading } = useQuery({
-    queryKey: [
-      dynamicOptions.collectionId,
-      ...(dynamicOptions.filters || []),
-      dynamicOptions.order?.direction,
-      dynamicOptions.order?.field
-    ],
-    queryFn: () => getFirestoreDocs(dynamicOptions),
+    queryKey: [dynamicOptions.collectionId, ...(dynamicOptions.filters || [])],
+    queryFn: () => fetchSelectOptions(dynamicOptions),
     enabled: !isStatic
   })
 

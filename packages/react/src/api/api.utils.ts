@@ -21,7 +21,10 @@ import type {
   ReportsConfigCategoryParams,
   ChecksIdParams
 } from "@/globals/requests/requests.model"
-import type { ReportsQuestionsCategory } from "@/globals/firestore/firestore.model"
+import type {
+  ReportsQuestionsCategory,
+  UserDoc
+} from "@/globals/firestore/firestore.model"
 
 export const getAllUsers = async () => {
   const response = await executeApiRequest({
@@ -38,9 +41,9 @@ export const getUsersPersonalData = () =>
     method: "GET"
   })
 
-export const getUsersOptions = () =>
+export const getUsersOptions = (role?: UserDoc["role"]) =>
   executeApiRequest({
-    path: "/users/options",
+    path: role ? `/users/options?role=${role}` : "/users/options",
     method: "GET"
   })
 

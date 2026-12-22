@@ -31,7 +31,10 @@ import type {
 } from "@/globals/requests/requests.model"
 import type { fileUploadFieldName } from "@/globals/requests/requests.const"
 import type { DistributiveOmit } from "@/globals/model"
-import type { ReportsQuestionsCategory } from "@/globals/firestore/firestore.model"
+import type {
+  ReportsQuestionsCategory,
+  UserDoc
+} from "@/globals/firestore/firestore.model"
 
 const baseUrl = import.meta.env.VITE_API_URL
 
@@ -60,7 +63,7 @@ type ApiConfig =
   | { path: "/users"; method: "GET"; response: GetUsersResponse }
   | { path: "/users/me"; method: "GET"; response: GetUsersMeResponse }
   | {
-      path: "/users/options"
+      path: "/users/options" | `/users/options?role=${UserDoc["role"]}`
       method: "GET"
       response: GetUsersOptionsResponse
     }

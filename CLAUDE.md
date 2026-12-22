@@ -38,6 +38,13 @@ npm workspaces monorepo. The root `package-lock.json` is the only lockfile.
 
 - No useless comments. Add one ONLY when the code can't explain itself.
 - Prefer flat `if` blocks and early returns over nesting.
+- No nested ternaries, in values or in conditional types. Split them into named
+  helper types, a keyed lookup, or early returns.
+- Keep types as tight as possible, especially in shared flows (form schemas,
+  request/response types, generic helpers used across packages): derive types
+  from their source (schema, collection, response) instead of widening to
+  `string`, `unknown` or loosely typed callbacks. A change must never loosen
+  existing typing; if a refactor would, raise it before coding.
 - No casts on guessed shapes; verify against docs or existing working usage.
   Contracts we own (shared request/response types) are trusted on both sides:
   no runtime validation of our own API responses.
