@@ -37,7 +37,7 @@ export const Select = ({
   const selectClassName = isMulti ? "react-multi-select" : "react-select"
 
   const parsedValue: SingleValue<Option> | MultiValue<Option> = isMulti
-    ? options.find(option => (value as string[]).includes(option.value)) || []
+    ? options.filter(option => (value as string[]).includes(option.value))
     : options.find(option => option.value === value) || null
 
   const handleChange = (newValue: SingleValue<Option> | MultiValue<Option>) => {
