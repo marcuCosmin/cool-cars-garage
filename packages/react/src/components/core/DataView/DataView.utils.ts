@@ -19,6 +19,8 @@ import type {
 export const parseSearchString = (searchString: string) =>
   searchString.trim().toLowerCase()
 
+type DateRangeSearchParam = [number | null, number | null]
+
 type TransformFilterToSearchParamProps<
   Filter extends FilterItem<ServerSideFetching>,
   ServerSideFetching extends boolean
@@ -49,21 +51,15 @@ export const transformFilterToSearchParam = <
       return filter.value.toString()
     case "date":
       const searchParamValue = (
-        existingSearchParam ? JSON.parse(existingSearchParam) : []
-      ) as [number | undefined, number | undefined]
+        existingSearchParam ? JSON.parse(existingSearchParam) : [null, null]
+      ) as DateRangeSearchParam
       const urlIndex = filter.operator === "<=" ? 1 : 0
 
-      if (filter.value === undefined) {
-        searchParamValue[urlIndex] = undefined
+      searchParamValue[urlIndex] = filter.value ?? null
 
-        if (searchParamValue.every(value => value === undefined)) {
-          return
-        }
-
-        return JSON.stringify(searchParamValue)
+      if (searchParamValue.every(value => value === null)) {
+        return
       }
-
-      searchParamValue[urlIndex] = filter.value
 
       return JSON.stringify(searchParamValue)
   }
@@ -126,12 +122,11 @@ export const filtersConfigToState = <
         }
       }
       case "date": {
-        const urlRange = (searchParam ? JSON.parse(searchParam) : []) as [
-          number | undefined,
-          number | undefined
-        ]
+        const urlRange = (
+          searchParam ? JSON.parse(searchParam) : [null, null]
+        ) as DateRangeSearchParam
         const urlIndex = filterProps.operator === "<=" ? 1 : 0
-        const value = urlRange[urlIndex]
+        const value = urlRange[urlIndex] ?? undefined
 
         return {
           ...filterProps,
