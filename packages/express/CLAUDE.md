@@ -105,5 +105,5 @@ endpoints; no client touches Firestore directly.
 
 Paged lists return `{ data, nextCursor }`, where `nextCursor` is the last item's
 `creationTimestamp` (opaque), echoed back as `?cursor=`; `null` when exhausted.
-Non-paged lists return a bare array. Chunk any multi-value filter server-side to
-stay under Firestore's 30-disjunction limit (see `getChunkedFirestoreDocs`).
+Non-paged lists return a bare array. `getFirestoreDocs` splits long `in` filters
+itself to stay under Firestore's 30-disjunction limit.

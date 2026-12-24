@@ -1,12 +1,6 @@
-import type { WhereFilterOp } from "firebase-admin/firestore"
-
 import type { DefectType } from "./firestore.model"
 
 export const firestoreDisjunctionsLimit = 30
-export const chunkableWhereFilterOperators: readonly WhereFilterOp[] = [
-  "in",
-  "array-contains-any"
-]
 
 type DefectTypeLabel = {
   singular: string

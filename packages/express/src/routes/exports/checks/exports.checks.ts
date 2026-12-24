@@ -28,10 +28,7 @@ import {
   renderBulkChecksBody,
   renderIndividualCheckBody
 } from "./exports.checks.pdf"
-import {
-  getChunkedFirestoreDocs,
-  getFirestoreDocs
-} from "@/backend/firebase/utils"
+import { getFirestoreDocs } from "@/backend/firebase/utils"
 
 import type {
   CheckDoc,
@@ -96,12 +93,12 @@ const getBulkChecksFiles = async ({
     getDefectsByCheckIds({
       checkIds: defectiveChecksIds,
       fetchDefects: filter =>
-        getChunkedFirestoreDocs({ collection: "faults", filter })
+        getFirestoreDocs({ collection: "faults", queries: [filter] })
     }),
     getDefectsByCheckIds({
       checkIds: defectiveChecksIds,
       fetchDefects: filter =>
-        getChunkedFirestoreDocs({ collection: "incidents", filter })
+        getFirestoreDocs({ collection: "incidents", queries: [filter] })
     })
   ])
 

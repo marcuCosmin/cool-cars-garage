@@ -1,8 +1,4 @@
-import {
-  type CollectionReference,
-  type Query,
-  type WhereFilterOp
-} from "firebase-admin/firestore"
+import { type Query, type WhereFilterOp } from "firebase-admin/firestore"
 import { type FirebaseError } from "firebase-admin"
 
 import { firestoreDisjunctionsLimit } from "../../globals/firestore/firestore.const"
@@ -60,11 +56,44 @@ export const getFirestoreDoc = async <
   >
 }
 
+//eslint-disable-next-line @typescript-eslint/no-explicit-any
+type FirestoreFilter = [string, WhereFilterOp, any]
+
+// Firestore counts a query's disjunctions as the product of its `in` sizes, so
+// the smaller lists stay whole and the larger ones are split to fit the limit.
+const splitInFilters = (filters: FirestoreFilter[]) => {
+  const inFilters = filters
+    .filter(([, operator]) => operator === "in")
+    .sort(([, , valuesA], [, , valuesB]) => valuesA.length - valuesB.length)
+
+  let queries = [filters.filter(([, operator]) => operator !== "in")]
+  let disjunctionsLeft = firestoreDisjunctionsLimit
+
+  for (const [field, operator, values] of inFilters) {
+    const uniqueValues = [...new Set(values)]
+    const chunkSize = Math.min(uniqueValues.length, disjunctionsLeft)
+    const chunks = Array.from(
+      { length: Math.ceil(uniqueValues.length / chunkSize) },
+      (_, index) =>
+        uniqueValues.slice(index * chunkSize, (index + 1) * chunkSize)
+    )
+
+    disjunctionsLeft = Math.floor(disjunctionsLeft / chunkSize)
+    queries = queries.flatMap(query =>
+      chunks.map((chunk): FirestoreFilter[] => [
+        ...query,
+        [field, operator, chunk]
+      ])
+    )
+  }
+
+  return queries
+}
+
 type GetFirestoreDocsProps<T extends FirestoreCollectionsNames> =
   | {
       collection: T
-      //eslint-disable-next-line @typescript-eslint/no-explicit-any
-      queries?: [string, WhereFilterOp, any][]
+      queries?: FirestoreFilter[]
       limit?: number
       orderBy?: { field: string; direction: "asc" | "desc" }
     }
@@ -94,30 +123,49 @@ export const getFirestoreDocs = async <T extends FirestoreCollectionsNames>(
     return docs
   }
 
-  const { collection, queries, limit, orderBy } = props
+  const { collection, queries = [], limit, orderBy } = props
 
-  let collectionRef: CollectionReference | Query =
-    firestore.collection(collection)
+  const snapshots = await Promise.all(
+    splitInFilters(queries).map(filters => {
+      let query: Query = firestore.collection(collection)
 
-  queries?.forEach(([field, operator, value]) => {
-    collectionRef = collectionRef.where(field, operator, value)
-  })
+      filters.forEach(([field, operator, value]) => {
+        query = query.where(field, operator, value)
+      })
 
-  if (limit) {
-    collectionRef = collectionRef.limit(limit)
+      if (limit) {
+        query = query.limit(limit)
+      }
+
+      if (orderBy) {
+        query = query.orderBy(orderBy.field, orderBy.direction)
+      }
+
+      return query.get()
+    })
+  )
+
+  const docs = snapshots.flatMap(snapshot => snapshot.docs)
+
+  if (snapshots.length > 1 && orderBy) {
+    const { field, direction } = orderBy
+    const isAscending = direction === "asc"
+
+    docs.sort((docA, docB) => {
+      const valueA = docA.get(field)
+      const valueB = docB.get(field)
+
+      if (valueA === valueB) {
+        return 0
+      }
+
+      const isAfter = valueA > valueB
+
+      return isAfter === isAscending ? 1 : -1
+    })
   }
 
-  if (orderBy) {
-    collectionRef = collectionRef.orderBy(orderBy.field, orderBy.direction)
-  }
-
-  const snapshot = await collectionRef.get()
-
-  if (snapshot.empty) {
-    return [] as DocWithID<FirestoreCollectionsMap[T]>[]
-  }
-
-  const data = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }))
+  const data = docs.slice(0, limit).map(doc => ({ id: doc.id, ...doc.data() }))
 
   return data as DocWithID<FirestoreCollectionsMap[T]>[]
 }
@@ -200,53 +248,4 @@ export const getNotificationPhoneNumbers = async (notificationType: string) => {
   const phoneNumbers = phoneNumbersDocs.map(doc => doc.value)
 
   return phoneNumbers
-}
-
-type ChunkableSearchFilter<Doc> =
-  | {
-      [DocProp in keyof Doc & string]: [DocProp, "in", Doc[DocProp][]]
-    }[keyof Doc & string]
-  | {
-      [DocProp in keyof Doc & string]: [
-        DocProp,
-        "array-contains-any",
-        Doc[DocProp] extends readonly (infer PropItemValue)[]
-          ? PropItemValue[]
-          : never
-      ]
-    }[keyof Doc & string]
-
-type GetChunkedFirestoreDocsProps<
-  CollectionName extends FirestoreCollectionsNames
-> = {
-  collection: CollectionName
-  filter: ChunkableSearchFilter<FirestoreCollectionsMap[CollectionName]>
-}
-
-export const getChunkedFirestoreDocs = async <
-  CollectionName extends FirestoreCollectionsNames
->({
-  collection,
-  filter
-}: GetChunkedFirestoreDocsProps<CollectionName>) => {
-  const [field, operator, values] = filter
-
-  const chunks: (typeof values)[] = []
-
-  for (let i = 0; i < values.length; i += firestoreDisjunctionsLimit) {
-    const chunk = values.slice(
-      i,
-      i + firestoreDisjunctionsLimit
-    ) as typeof values
-
-    chunks.push(chunk)
-  }
-
-  const results = await Promise.all(
-    chunks.map(chunk =>
-      getFirestoreDocs({ collection, queries: [[field, operator, chunk]] })
-    )
-  )
-
-  return results.flat()
 }
