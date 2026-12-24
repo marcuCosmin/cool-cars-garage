@@ -33,6 +33,7 @@ const rolePermissions: Record<"driver" | "manager", RoutePermission[]> = {
     { path: "/reports-config/:category", methods: ["GET", "PATCH"] },
     { path: "/users/me", methods: ["GET"] },
     { path: "/users/options", methods: ["GET"] },
+    { path: "/checks", methods: ["GET"] },
     { path: "/checks/:id", methods: ["GET"] },
     { path: "/files", methods: ["POST", "GET"] },
     { path: "/cars/faults/:faultId", methods: ["PATCH"] },

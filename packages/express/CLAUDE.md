@@ -27,14 +27,20 @@ endpoints; no client touches Firestore directly.
     **only** by that handler.
   - `cars.utils.ts` / `.model.ts` / `.const.ts` — in the resource folder, shared
     **across** the resource's handlers.
+- **Split logic, not single-use types or constants.** A `.utils.ts` is worth having
+  even for one handler: it moves logic out so the main flow stays clear. A type or
+  constant used by one file is declared in that file, so its definition is readable
+  in place; a `.model.ts` or `.const.ts` is only for what 2+ files import (e.g.
+  `checks.post.model.ts`, used by the handler and its utils).
 - **Subcollections** nest under their parent's folder and start their prefix at
   the subcollection: `users/notifications/notifications.get.ts`,
   `users/notifications/[id]/notifications.id.patch.ts`. Their URL is still
   owner-scoped (`/notifications`), not `/users/:id/notifications`.
 - **Shared code homes:** express-only → `src/utils`, `src/middlewares`;
-  express + jobs → `shared/backend`; shared with clients (request/response
-  types) → `shared/globals/requests`. Resource-local types → `<resource>.model.ts`;
-  the global `Request`/`Response` types stay in `src/models.ts`.
+  express + jobs → `shared/backend`; shared with React → `shared/globals`
+  (request/response types in `shared/globals/requests`). Resource-local types →
+  `<resource>.model.ts`; the global `Request`/`Response` types stay in
+  `src/models.ts`.
 - **Non-resource endpoints** (webhooks, health) are allowed as named top-level
   routers outside this convention (e.g. `wapp-webhook`).
 
@@ -105,5 +111,7 @@ endpoints; no client touches Firestore directly.
 
 Paged lists return `{ data, nextCursor }`, where `nextCursor` is the last item's
 `creationTimestamp` (opaque), echoed back as `?cursor=`; `null` when exhausted.
-Non-paged lists return a bare array. `getFirestoreDocs` splits long `in` filters
-itself to stay under Firestore's 30-disjunction limit.
+Describe the query params in a `QueryConfig`, validate them with
+`getQueryValidationResult` and read the page with `getFirestoreDocsPage` (see
+`checks.get.ts`). Non-paged lists return a bare array. `getFirestoreDocs` splits
+long `in` filters itself to stay under Firestore's 30-disjunction limit.

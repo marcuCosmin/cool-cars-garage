@@ -19,7 +19,8 @@ import type {
   ExportPayload,
   UpdateReportsConfigPayload,
   ReportsConfigCategoryParams,
-  ChecksIdParams
+  ChecksIdParams,
+  GetChecksQuery
 } from "@/globals/requests/requests.model"
 import type {
   ReportsQuestionsCategory,
@@ -64,6 +65,22 @@ export const getReportsConfig = (category: ReportsQuestionsCategory) =>
     path: `/reports-config/${category}`,
     method: "GET"
   })
+
+export const getChecks = (query: GetChecksQuery) => {
+  const searchParams = new URLSearchParams(
+    Object.entries(query).flatMap(([param, value]) =>
+      [value]
+        .flat()
+        .filter(paramValue => paramValue !== undefined)
+        .map(paramValue => [param, String(paramValue)])
+    )
+  )
+
+  return executeApiRequest({
+    path: `/checks?${searchParams.toString()}`,
+    method: "GET"
+  })
+}
 
 export const getCheck = (id: ChecksIdParams["id"]) =>
   executeApiRequest({

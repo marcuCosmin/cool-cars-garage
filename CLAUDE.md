@@ -23,8 +23,11 @@ npm workspaces monorepo. The root `package-lock.json` is the only lockfile.
 - Type, constant or util used by 2+ packages → `packages/shared`:
   React + a backend package → `shared/globals`; Express + Jobs only → `shared/backend`.
 - Used by one package → stays in that package. Used by one file → stays in that file.
-- Before adding anything, look for an existing mechanism (on both React and Express
-  sides) and extend it instead of building a parallel one.
+- When a second package needs something that lives in one package, move it to
+  `packages/shared` in that same change and update every import. Never copy it or
+  import it from another package. Don't move it in advance.
+- Before adding anything, look for an existing mechanism (in every package and in
+  `shared`) and extend it instead of building a parallel one.
 
 ## Coding rules
 

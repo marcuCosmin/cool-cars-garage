@@ -57,7 +57,7 @@ export const getFirestoreDoc = async <
 }
 
 //eslint-disable-next-line @typescript-eslint/no-explicit-any
-type FirestoreFilter = [string, WhereFilterOp, any]
+export type FirestoreFilter = [string, WhereFilterOp, any]
 
 // Firestore counts a query's disjunctions as the product of its `in` sizes, so
 // the smaller lists stay whole and the larger ones are split to fit the limit.
@@ -95,7 +95,11 @@ type GetFirestoreDocsProps<T extends FirestoreCollectionsNames> =
       collection: T
       queries?: FirestoreFilter[]
       limit?: number
-      orderBy?: { field: string; direction: "asc" | "desc" }
+      orderBy?: {
+        field: string
+        direction: "asc" | "desc"
+        startAfter?: number
+      }
     }
   | {
       collection: T
@@ -139,6 +143,10 @@ export const getFirestoreDocs = async <T extends FirestoreCollectionsNames>(
 
       if (orderBy) {
         query = query.orderBy(orderBy.field, orderBy.direction)
+      }
+
+      if (orderBy?.startAfter !== undefined) {
+        query = query.startAfter(orderBy.startAfter)
       }
 
       return query.get()

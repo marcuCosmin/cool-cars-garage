@@ -1,6 +1,7 @@
 import type {
   AuthUser,
   CarDoc,
+  CheckDoc,
   DefectType,
   DocWithID,
   FirestoreCollectionsMap,
@@ -150,6 +151,29 @@ export type ChecksIdParams = {
 }
 
 export type GetCheckResponse = FullCheck
+
+type ChecksMultiValueFilters = {
+  [Field in "council" | "carId" | "driverId"]: CheckDoc[Field][]
+}
+
+export type ChecksToggleFilter =
+  | "hasFaults"
+  | "hasUnresolvedFaults"
+  | "hasIncidents"
+  | "hasUnresolvedIncidents"
+
+export type GetChecksQuery = Partial<
+  ChecksMultiValueFilters &
+    Record<ChecksToggleFilter, true> &
+    Record<"from" | "to" | "cursor", CheckDoc["creationTimestamp"]>
+>
+
+type CheckListItem = Omit<DocWithID<CheckDoc>, "answers">
+
+export type GetChecksResponse = {
+  data: CheckListItem[]
+  nextCursor: CheckDoc["creationTimestamp"] | null
+}
 
 export type UpdateReportsConfigPayload = ReportsQuestionsDoc
 

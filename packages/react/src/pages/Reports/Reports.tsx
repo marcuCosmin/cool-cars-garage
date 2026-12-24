@@ -2,9 +2,7 @@ import { useQuery } from "@tanstack/react-query"
 import { BoxArrowInUpRight } from "react-bootstrap-icons"
 import { useNavigate } from "react-router"
 
-import { getCarsOptions, getUsersOptions } from "@/api/api.utils"
-
-import { getFirestoreCollectionChunks } from "@/firebase/firebase.utils"
+import { getCarsOptions, getChecks, getUsersOptions } from "@/api/api.utils"
 
 import { useModalContext } from "@/contexts/Modal/Modal.context"
 
@@ -13,7 +11,8 @@ import type {
   FiltersConfig,
   DataListItemMetadataConfig,
   FetchItems,
-  GetDataListItemActionsConfig
+  GetDataListItemActionsConfig,
+  QueryContext
 } from "@/components/core/DataView/DataView.model"
 
 import { councils } from "@/globals/constants"
@@ -21,6 +20,10 @@ import { formatUserName } from "@/globals/utils/formatUserName"
 
 import type { CheckRawListItem } from "@/globals/dataLists/dataLists.model"
 import type { CheckDoc } from "@/globals/firestore/firestore.model"
+import type {
+  ChecksToggleFilter,
+  GetChecksQuery
+} from "@/globals/requests/requests.model"
 
 const checkDataListItemMetadataConfig: DataListItemMetadataConfig<CheckRawListItem> =
   {
@@ -37,6 +40,69 @@ const checkDataListItemMetadataConfig: DataListItemMetadataConfig<CheckRawListIt
       label: "Has Unresolved Incidents"
     }
   }
+
+const checksToggleQueryKeys: Partial<
+  Record<keyof CheckDoc, ChecksToggleFilter>
+> = {
+  faultsCount: "hasFaults",
+  hasUnresolvedFaults: "hasUnresolvedFaults",
+  incidentsCount: "hasIncidents",
+  hasUnresolvedIncidents: "hasUnresolvedIncidents"
+}
+
+const checksDateQueryKeys: Record<">=" | "<=", "from" | "to"> = {
+  ">=": "from",
+  "<=": "to"
+}
+
+const getChecksQuery = ({
+  queryKey,
+  pageParam
+}: QueryContext<CheckDoc, true>) => {
+  const query: GetChecksQuery = { cursor: pageParam }
+  const [, , filters] = queryKey
+
+  if (!Array.isArray(filters)) {
+    return query
+  }
+
+  filters.forEach(filter => {
+    const { type } = filter
+
+    if (type === "select") {
+      const { field, value } = filter
+
+      if (field === "council") {
+        query.council = councils.filter(council => value.includes(council))
+      }
+
+      if (field === "carId" || field === "driverId") {
+        query[field] = value
+      }
+
+      return
+    }
+
+    if (type === "toggle") {
+      const { filterOptions, value } = filter
+      const toggleQueryKey = checksToggleQueryKeys[filterOptions.field]
+
+      if (value && toggleQueryKey) {
+        query[toggleQueryKey] = true
+      }
+
+      return
+    }
+
+    const { field, operator, value } = filter
+
+    if (field === "creationTimestamp" && value !== undefined) {
+      query[checksDateQueryKeys[operator]] = value
+    }
+  })
+
+  return query
+}
 
 export const Reports = () => {
   const navigate = useNavigate()
@@ -146,10 +212,7 @@ export const Reports = () => {
     CheckDoc,
     true
   > = async queryContext => {
-    const checks = await getFirestoreCollectionChunks({
-      collectionId: "checks",
-      queryContext: queryContext!
-    })
+    const { data: checks } = await getChecks(getChecksQuery(queryContext!))
 
     return checks.map(check => {
       const displayedOdoReading = `${check.odoReading.value} ${
