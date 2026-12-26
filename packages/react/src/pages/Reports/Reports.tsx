@@ -6,24 +6,19 @@ import { getCarsOptions, getChecks, getUsersOptions } from "@/api/api.utils"
 
 import { useModalContext } from "@/contexts/Modal/Modal.context"
 
+import { extendFilters } from "@/utils/extendFilters"
+
 import { DataView } from "@/components/core/DataView/DataView"
 import type {
-  FiltersConfig,
   DataListItemMetadataConfig,
   FetchItems,
-  GetDataListItemActionsConfig,
-  QueryContext
+  GetDataListItemActionsConfig
 } from "@/components/core/DataView/DataView.model"
 
-import { councils } from "@/globals/constants"
+import { checksFilters } from "@/globals/requests/requests.const"
 import { formatUserName } from "@/globals/utils/formatUserName"
 
 import type { CheckRawListItem } from "@/globals/dataLists/dataLists.model"
-import type { CheckDoc } from "@/globals/firestore/firestore.model"
-import type {
-  ChecksToggleFilter,
-  GetChecksQuery
-} from "@/globals/requests/requests.model"
 
 const checkDataListItemMetadataConfig: DataListItemMetadataConfig<CheckRawListItem> =
   {
@@ -41,69 +36,6 @@ const checkDataListItemMetadataConfig: DataListItemMetadataConfig<CheckRawListIt
     }
   }
 
-const checksToggleQueryKeys: Partial<
-  Record<keyof CheckDoc, ChecksToggleFilter>
-> = {
-  faultsCount: "hasFaults",
-  hasUnresolvedFaults: "hasUnresolvedFaults",
-  incidentsCount: "hasIncidents",
-  hasUnresolvedIncidents: "hasUnresolvedIncidents"
-}
-
-const checksDateQueryKeys: Record<">=" | "<=", "from" | "to"> = {
-  ">=": "from",
-  "<=": "to"
-}
-
-const getChecksQuery = ({
-  queryKey,
-  pageParam
-}: QueryContext<CheckDoc, true>) => {
-  const query: GetChecksQuery = { cursor: pageParam }
-  const [, , filters] = queryKey
-
-  if (!Array.isArray(filters)) {
-    return query
-  }
-
-  filters.forEach(filter => {
-    const { type } = filter
-
-    if (type === "select") {
-      const { field, value } = filter
-
-      if (field === "council") {
-        query.council = councils.filter(council => value.includes(council))
-      }
-
-      if (field === "carId" || field === "driverId") {
-        query[field] = value
-      }
-
-      return
-    }
-
-    if (type === "toggle") {
-      const { filterOptions, value } = filter
-      const toggleQueryKey = checksToggleQueryKeys[filterOptions.field]
-
-      if (value && toggleQueryKey) {
-        query[toggleQueryKey] = true
-      }
-
-      return
-    }
-
-    const { field, operator, value } = filter
-
-    if (field === "creationTimestamp" && value !== undefined) {
-      query[checksDateQueryKeys[operator]] = value
-    }
-  })
-
-  return query
-}
-
 export const Reports = () => {
   const navigate = useNavigate()
   const { setModalProps } = useModalContext()
@@ -118,82 +50,33 @@ export const Reports = () => {
     staleTime: Infinity
   })
 
-  const filtersConfig: FiltersConfig<CheckDoc, true> = [
-    {
-      label: "Council",
-      field: "council",
-      type: "select",
-      options: councils.map(council => ({ label: council, value: council }))
-    },
-    {
-      label: "Car ID",
-      field: "carId",
-      type: "select",
-      options: cars.map(({ id }) => ({ label: id, value: id })),
-      disabled: !cars.length,
-      isLoading: areCarsLoading
-    },
-    {
-      label: "Driver",
-      field: "driverId",
-      type: "select",
-      options: users.map(({ id, firstName, lastName }) => ({
-        label: formatUserName({ firstName, lastName }),
-        value: id
-      })),
-      disabled: !users.length,
-      isLoading: areUsersLoading
-    },
-    {
-      label: "Start Date",
-      field: "creationTimestamp",
-      operator: ">=",
-      type: "date"
-    },
-    {
-      label: "End Date",
-      field: "creationTimestamp",
-      operator: "<=",
-      type: "date",
-      includeEndOfDay: true
-    },
-    {
-      label: "Has Faults",
-      filterOptions: {
-        field: "faultsCount",
-        operator: ">",
-        value: 0
+  const filtersConfig = extendFilters({
+    filtersSchema: checksFilters,
+    additionalFiltersProps: {
+      council: { label: "Council" },
+      carId: {
+        label: "Car ID",
+        options: cars.map(({ id }) => ({ label: id, value: id })),
+        disabled: !cars.length,
+        isLoading: areCarsLoading
       },
-      type: "toggle"
-    },
-    {
-      label: "Has Unresolved Faults",
-      filterOptions: {
-        field: "hasUnresolvedFaults",
-        operator: "==",
-        value: true
+      driverId: {
+        label: "Driver",
+        options: users.map(({ id, firstName, lastName }) => ({
+          label: formatUserName({ firstName, lastName }),
+          value: id
+        })),
+        disabled: !users.length,
+        isLoading: areUsersLoading
       },
-      type: "toggle"
-    },
-    {
-      label: "Has Incidents",
-      filterOptions: {
-        field: "incidentsCount",
-        operator: ">",
-        value: 0
-      },
-      type: "toggle"
-    },
-    {
-      label: "Has Unresolved Incidents",
-      filterOptions: {
-        field: "hasUnresolvedIncidents",
-        operator: "==",
-        value: true
-      },
-      type: "toggle"
+      from: { label: "Start Date" },
+      to: { label: "End Date", includeEndOfDay: true },
+      hasFaults: { label: "Has Faults" },
+      hasUnresolvedFaults: { label: "Has Unresolved Faults" },
+      hasIncidents: { label: "Has Incidents" },
+      hasUnresolvedIncidents: { label: "Has Unresolved Incidents" }
     }
-  ]
+  })
 
   const getItemActionsConfig: GetDataListItemActionsConfig<
     CheckRawListItem
@@ -209,10 +92,10 @@ export const Reports = () => {
 
   const fetchItems: FetchItems<
     CheckRawListItem,
-    CheckDoc,
+    typeof checksFilters,
     true
-  > = async queryContext => {
-    const { data: checks } = await getChecks(getChecksQuery(queryContext!))
+  > = async query => {
+    const { data: checks } = await getChecks(query)
 
     return checks.map(check => {
       const displayedOdoReading = `${check.odoReading.value} ${

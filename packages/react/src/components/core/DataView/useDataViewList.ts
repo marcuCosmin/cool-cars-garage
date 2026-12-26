@@ -9,7 +9,7 @@ import {
 import {
   filtersConfigToState,
   getFilteredItems,
-  getFilterField,
+  getItemsQuery,
   getNextPageParam,
   getQueryKey,
   transformFilterToSearchParam
@@ -69,8 +69,14 @@ export const useDataViewList = <
   const { isFetching, data, isFetchingNextPage, fetchNextPage, error } =
     useInfiniteQuery({
       queryKey,
-      queryFn: fetchItems,
-      initialPageParam: undefined,
+      queryFn: ({ pageParam }) =>
+        fetchItems(
+          getItemsQuery<Filter, ServerSideFetching>({
+            filters,
+            cursor: pageParam
+          })
+        ),
+      initialPageParam: undefined as number | undefined,
       getNextPageParam
     })
 
@@ -90,25 +96,18 @@ export const useDataViewList = <
       ServerSideFetching
     >[number]
 
-    const filterField = getFilterField<Filter, ServerSideFetching>(
-      filtersConfig[index]
+    const { param } = filter
+    const paramValue = transformFilterToSearchParam<Filter, ServerSideFetching>(
+      filter
     )
 
     setSearchParams(params => {
-      const paramValue = transformFilterToSearchParam<
-        Filter,
-        ServerSideFetching
-      >({
-        filter,
-        existingSearchParam: params.get(filterField)
-      })
-
       if (!paramValue) {
-        params.delete(filterField)
+        params.delete(param)
         return params
       }
 
-      params.set(filterField, paramValue)
+      params.set(param, paramValue)
 
       return params
     })

@@ -1,5 +1,5 @@
-import { councils } from "@/globals/constants"
 import type { CheckDoc } from "@/globals/firestore/firestore.model"
+import { checksFilters } from "@/globals/requests/requests.const"
 import type {
   GetChecksQuery,
   GetChecksResponse
@@ -15,22 +15,16 @@ import { removePropsFromObject } from "@/utils/remove-props-from-object"
 
 const checksPageSize = 30
 
-const checksQueryConfig: QueryConfig<GetChecksQuery, CheckDoc> = {
-  council: { type: "select", field: "council", options: councils },
-  carId: { type: "select", field: "carId" },
-  driverId: { type: "select", field: "driverId" },
-  from: { type: "date", field: "creationTimestamp", operator: ">=" },
-  to: { type: "date", field: "creationTimestamp", operator: "<=" },
-  hasFaults: { type: "toggle", filter: ["faultsCount", ">", 0] },
-  hasUnresolvedFaults: {
-    type: "toggle",
-    filter: ["hasUnresolvedFaults", "==", true]
-  },
-  hasIncidents: { type: "toggle", filter: ["incidentsCount", ">", 0] },
-  hasUnresolvedIncidents: {
-    type: "toggle",
-    filter: ["hasUnresolvedIncidents", "==", true]
-  }
+const checksQueryConfig: QueryConfig<typeof checksFilters, CheckDoc> = {
+  council: { field: "council" },
+  carId: { field: "carId" },
+  driverId: { field: "driverId" },
+  from: { field: "creationTimestamp", operator: ">=" },
+  to: { field: "creationTimestamp", operator: "<=" },
+  hasFaults: { filter: ["faultsCount", ">", 0] },
+  hasUnresolvedFaults: { filter: ["hasUnresolvedFaults", "==", true] },
+  hasIncidents: { filter: ["incidentsCount", ">", 0] },
+  hasUnresolvedIncidents: { filter: ["hasUnresolvedIncidents", "==", true] }
 }
 
 type ReqQuery = Partial<Record<keyof GetChecksQuery, unknown>>
@@ -41,6 +35,7 @@ export const handleChecksGet = async (
 ) => {
   const { error, filters, cursor } = getQueryValidationResult({
     query: req.query,
+    schema: checksFilters,
     config: checksQueryConfig
   })
 

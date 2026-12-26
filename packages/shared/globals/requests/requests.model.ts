@@ -12,6 +12,7 @@ import type {
   User,
   UserDoc
 } from "../firestore/firestore.model"
+import type { checksFilters } from "./requests.const"
 
 export type SearchQueriesOperators =
   | "<"
@@ -152,21 +153,32 @@ export type ChecksIdParams = {
 
 export type GetCheckResponse = FullCheck
 
-type ChecksMultiValueFilters = {
-  [Field in "council" | "carId" | "driverId"]: CheckDoc[Field][]
+type FilterSchema =
+  | { type: "select"; options?: readonly string[] }
+  | { type: "date" }
+  | { type: "toggle" }
+
+export type FiltersSchema = Record<string, FilterSchema>
+
+export type FilterOption<Filter> = Filter extends {
+  options: readonly (infer Option)[]
+}
+  ? Option
+  : string
+
+type FilterValues<Filter> = {
+  select: FilterOption<Filter>[]
+  date: number
+  toggle: true
 }
 
-export type ChecksToggleFilter =
-  | "hasFaults"
-  | "hasUnresolvedFaults"
-  | "hasIncidents"
-  | "hasUnresolvedIncidents"
+export type FiltersQuery<Schema extends FiltersSchema> = {
+  [Name in keyof Schema]?: FilterValues<Schema[Name]>[Schema[Name]["type"]]
+}
 
-export type GetChecksQuery = Partial<
-  ChecksMultiValueFilters &
-    Record<ChecksToggleFilter, true> &
-    Record<"from" | "to" | "cursor", CheckDoc["creationTimestamp"]>
->
+export type GetChecksQuery = FiltersQuery<typeof checksFilters> & {
+  cursor?: CheckDoc["creationTimestamp"]
+}
 
 type CheckListItem = Omit<DocWithID<CheckDoc>, "answers">
 

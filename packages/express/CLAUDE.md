@@ -111,7 +111,9 @@ endpoints; no client touches Firestore directly.
 
 Paged lists return `{ data, nextCursor }`, where `nextCursor` is the last item's
 `creationTimestamp` (opaque), echoed back as `?cursor=`; `null` when exhausted.
-Describe the query params in a `QueryConfig`, validate them with
-`getQueryValidationResult` and read the page with `getFirestoreDocsPage` (see
-`checks.get.ts`). Non-paged lists return a bare array. `getFirestoreDocs` splits
-long `in` filters itself to stay under Firestore's 30-disjunction limit.
+Describe the filters in a shared `FiltersSchema` (e.g. `checksFilters` in
+`shared/globals/requests/requests.const.ts`) and map each one to Firestore in a
+`QueryConfig`. Validate the query with `getQueryValidationResult` and read the page
+with `getFirestoreDocsPage` (see `checks.get.ts`). Non-paged lists return a bare
+array. `getFirestoreDocs` splits long `in` filters itself to stay under Firestore's
+30-disjunction limit.

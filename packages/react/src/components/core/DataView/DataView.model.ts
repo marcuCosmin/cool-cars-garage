@@ -1,13 +1,14 @@
-import type { QueryFunctionContext } from "@tanstack/react-query"
 import type { Icon } from "react-bootstrap-icons"
-
-import type { DocumentData } from "firebase/firestore"
 
 import type { SelectProps } from "@/components/basic/Select"
 import type { DatePickerProps } from "@/components/basic/DatePicker"
 
 import type { RawDataListItem } from "@/globals/dataLists/dataLists.model"
 import type { FormFieldValue } from "@/globals/forms/forms.models"
+import type {
+  FiltersQuery,
+  FiltersSchema
+} from "@/globals/requests/requests.model"
 
 type ItemTextMetadata = {
   type: "text"
@@ -110,89 +111,86 @@ export type FilterChangeHandler = (props: {
 }) => void
 
 type ComponentFilterProps = {
+  param: string
   label: string
 }
 
-type SelectFilterProps<Item extends Record<string, any>> = Pick<
+type SelectFilterProps = Pick<
   SelectProps,
   "options" | "isLoading" | "disabled"
 > & {
   type: "select"
   value: string[]
-  field: Extract<keyof Item, string>
+} & ComponentFilterProps
+
+type ToggleFilterProps = {
+  type: "toggle"
+  value: boolean
+} & ComponentFilterProps
+
+type DateFilterProps = Pick<DatePickerProps, "value" | "includeEndOfDay"> & {
+  type: "date"
 } & ComponentFilterProps
 
 export type FilterOperator = "==" | "!=" | ">" | "<" | ">=" | "<="
 
-type ToggleFilterProps<Item extends Record<string, any>> = {
-  type: "toggle"
-  filterOptions: {
-    field: Extract<keyof Item, string>
-    operator: FilterOperator
-    value: FormFieldValue
-  }
-  value: boolean
-} & ComponentFilterProps
+type MetadataField<RawItem extends RawDataListItem> = Extract<
+  keyof RawItem["metadata"],
+  string
+>
 
-type DateFilterProps<Item extends Record<string, any>> = Pick<
-  DatePickerProps,
-  "value" | "includeEndOfDay"
-> & {
-  type: "date"
-  operator: ">=" | "<="
-  field: Extract<keyof Item, string>
-} & ComponentFilterProps
+type ClientFiltersState<RawItem extends RawDataListItem> =
+  | (SelectFilterProps & { field: MetadataField<RawItem> })
+  | (ToggleFilterProps & {
+      filterOptions: {
+        field: MetadataField<RawItem>
+        operator: FilterOperator
+        value: FormFieldValue
+      }
+    })
+  | (DateFilterProps & {
+      field: MetadataField<RawItem>
+      operator: ">=" | "<="
+    })
 
-type ClientFiltersConfig<RawItem extends RawDataListItem> =
-  | Omit<SelectFilterProps<RawItem["metadata"]>, "value">
-  | Omit<ToggleFilterProps<RawItem["metadata"]>, "value">
-  | Omit<DateFilterProps<RawItem["metadata"]>, "value">
-
-type ServerFiltersConfig<Document extends DocumentData> =
-  | Omit<SelectFilterProps<Document>, "value">
-  | Omit<ToggleFilterProps<Document>, "value">
-  | Omit<DateFilterProps<Document>, "value">
+type ServerFiltersState<Schema extends FiltersSchema> = (
+  | SelectFilterProps
+  | ToggleFilterProps
+  | DateFilterProps
+) & { param: Extract<keyof Schema, string> }
 
 export type FilterItem<ServerSideFetching extends boolean> =
-  ServerSideFetching extends true ? DocumentData : RawDataListItem
+  ServerSideFetching extends true ? FiltersSchema : RawDataListItem
 
 export type FiltersConfig<
   Item extends FilterItem<ServerSideFetching>,
   ServerSideFetching extends boolean = false
 > = ServerSideFetching extends true
-  ? ServerFiltersConfig<Extract<Item, DocumentData>>[]
-  : ClientFiltersConfig<Extract<Item, RawDataListItem>>[]
-
-type ClientFiltersState<RawItem extends RawDataListItem> =
-  | SelectFilterProps<RawItem["metadata"]>
-  | ToggleFilterProps<RawItem["metadata"]>
-  | DateFilterProps<RawItem["metadata"]>
-
-type ServerFiltersState<Document extends DocumentData> =
-  | SelectFilterProps<Document>
-  | ToggleFilterProps<Document>
-  | DateFilterProps<Document>
+  ? DistributiveOmit<
+      ServerFiltersState<Extract<Item, FiltersSchema>>,
+      "value"
+    >[]
+  : DistributiveOmit<
+      ClientFiltersState<Extract<Item, RawDataListItem>>,
+      "value"
+    >[]
 
 export type FiltersState<
   Item extends FilterItem<ServerSideFetching>,
   ServerSideFetching extends boolean
 > = ServerSideFetching extends true
-  ? ServerFiltersState<Extract<Item, DocumentData>>[]
+  ? ServerFiltersState<Extract<Item, FiltersSchema>>[]
   : ClientFiltersState<Extract<Item, RawDataListItem>>[]
 
-export type QueryContext<
-  Item extends FilterItem<ServerSideFetching>,
-  ServerSideFetching extends boolean
-> = QueryFunctionContext<
-  (string | FiltersState<Item, ServerSideFetching>)[],
-  number | undefined
->
+export type ItemsQuery<Filter> = FiltersQuery<
+  Extract<Filter, FiltersSchema>
+> & { cursor?: number }
 
 export type FetchItems<
   Item extends RawDataListItem,
   Filter extends FilterItem<ServerSideFetching>,
   ServerSideFetching extends boolean
-> = (queryContext?: QueryContext<Filter, ServerSideFetching>) => Promise<Item[]>
+> = (query: ItemsQuery<Filter>) => Promise<Item[]>
 
 export type OpenDataViewModalProps<RawItem extends RawDataListItem> = {
   item?: RawItem

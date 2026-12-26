@@ -3,14 +3,18 @@ import type {
   FirestoreCollectionsMap,
   FirestoreCollectionsNames
 } from "@/globals/firestore/firestore.model"
-import type { SearchFilter } from "@/globals/requests/requests.model"
+import type {
+  FilterOption,
+  FiltersSchema,
+  SearchFilter
+} from "@/globals/requests/requests.model"
 
 type FirestoreDoc = FirestoreCollectionsMap[FirestoreCollectionsNames]
 
-type SelectParam<Field = string, Value = string> = {
+type SelectParam<Field = string> = {
   type: "select"
   field: Field
-  options?: readonly Value[]
+  options?: readonly string[]
 }
 
 type DateParam<Field = string> = {
@@ -27,25 +31,24 @@ type ToggleParam<Filter = FirestoreFilter> = {
 type Param = SelectParam | DateParam | ToggleParam
 
 type FieldsOfType<Doc, Value> = {
-  [Field in keyof Doc & string]: Doc[Field] extends Value ? Field : never
+  [Field in keyof Doc & string]: [Doc[Field], Value] extends [Value, Doc[Field]]
+    ? Field
+    : never
 }[keyof Doc & string]
 
-type SelectParamConfig<Doc, Value> = string extends Value
-  ? Omit<SelectParam<FieldsOfType<Doc, Value>>, "options">
-  : Required<SelectParam<FieldsOfType<Doc, Value>, Value>>
+type ParamsByType<Doc extends FirestoreDoc, Filter> = {
+  select: SelectParam<FieldsOfType<Doc, FilterOption<Filter>>>
+  date: DateParam<FieldsOfType<Doc, number>>
+  toggle: ToggleParam<SearchFilter<Doc>>
+}
 
-type SingleParamConfig<Doc extends FirestoreDoc, Value> = Value extends true
-  ? ToggleParam<SearchFilter<Doc>>
-  : DateParam<FieldsOfType<Doc, Value>>
-
-type ParamConfig<Doc extends FirestoreDoc, Value> = Value extends (infer Item)[]
-  ? SelectParamConfig<Doc, Item>
-  : SingleParamConfig<Doc, Value>
-
-export type QueryConfig<Query, Doc extends FirestoreDoc> = {
-  [Name in Exclude<keyof Query, "cursor">]: ParamConfig<
-    Doc,
-    NonNullable<Query[Name]>
+export type QueryConfig<
+  Schema extends FiltersSchema,
+  Doc extends FirestoreDoc
+> = {
+  [Name in keyof Schema]: Omit<
+    ParamsByType<Doc, Schema[Name]>[Schema[Name]["type"]],
+    "type" | "options"
   >
 }
 
@@ -81,28 +84,37 @@ const getParamFilter = ({
   return areValuesValid ? [field, "in", values] : null
 }
 
-type GetQueryValidationResultProps<Query, Doc extends FirestoreDoc> = {
+type GetQueryValidationResultProps<
+  Schema extends FiltersSchema,
+  Doc extends FirestoreDoc
+> = {
   query: Record<string, unknown>
-  config: QueryConfig<Query, Doc> & Record<string, Param>
+  schema: Schema
+  config: QueryConfig<Schema, Doc>
 }
 
-export const getQueryValidationResult = <Query, Doc extends FirestoreDoc>({
+export const getQueryValidationResult = <
+  Schema extends FiltersSchema,
+  Doc extends FirestoreDoc
+>({
   query: { cursor, ...query },
+  schema,
   config
-}: GetQueryValidationResultProps<Query, Doc>) => {
+}: GetQueryValidationResultProps<Schema, Doc>) => {
   if (cursor !== undefined && !isTimestamp(cursor)) {
     return { error: "Invalid cursor", filters: null }
   }
 
   const filters: FirestoreFilter[] = []
 
-  for (const [name, param] of Object.entries<Param>(config)) {
+  for (const [name, filterSchema] of Object.entries(schema)) {
     const value = query[name]
 
     if (value === undefined) {
       continue
     }
 
+    const param = { ...filterSchema, ...config[name] } as Param
     const filter = getParamFilter({ value, param })
 
     if (!filter) {

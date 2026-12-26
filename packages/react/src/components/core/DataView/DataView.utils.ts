@@ -13,29 +13,19 @@ import type {
   ItemListMetadata,
   PrimitiveMetadata,
   FilterOperator,
-  FilterItem
+  FilterItem,
+  ItemsQuery
 } from "./DataView.model"
 
 export const parseSearchString = (searchString: string) =>
   searchString.trim().toLowerCase()
 
-type DateRangeSearchParam = [number | null, number | null]
-
-type TransformFilterToSearchParamProps<
-  Filter extends FilterItem<ServerSideFetching>,
-  ServerSideFetching extends boolean
-> = {
-  filter: FiltersState<Filter, ServerSideFetching>[number]
-  existingSearchParam: string | null
-}
-
 export const transformFilterToSearchParam = <
   Filter extends FilterItem<ServerSideFetching>,
   ServerSideFetching extends boolean
->({
-  filter,
-  existingSearchParam
-}: TransformFilterToSearchParamProps<Filter, ServerSideFetching>) => {
+>(
+  filter: FiltersState<Filter, ServerSideFetching>[number]
+) => {
   switch (filter.type) {
     case "select":
       if (!filter.value.length) {
@@ -50,34 +40,7 @@ export const transformFilterToSearchParam = <
 
       return filter.value.toString()
     case "date":
-      const searchParamValue = (
-        existingSearchParam ? JSON.parse(existingSearchParam) : [null, null]
-      ) as DateRangeSearchParam
-      const urlIndex = filter.operator === "<=" ? 1 : 0
-
-      searchParamValue[urlIndex] = filter.value ?? null
-
-      if (searchParamValue.every(value => value === null)) {
-        return
-      }
-
-      return JSON.stringify(searchParamValue)
-  }
-}
-
-export const getFilterField = <
-  Filter extends FilterItem<ServerSideFetching>,
-  ServerSideFetching extends boolean
->(
-  filter: FiltersConfig<Filter, ServerSideFetching>[number]
-): string => {
-  switch (filter.type) {
-    case "select":
-      return filter.field
-    case "toggle":
-      return filter.filterOptions.field
-    case "date":
-      return filter.field
+      return filter.value?.toString()
   }
 }
 
@@ -100,10 +63,9 @@ export const filtersConfigToState = <
   ServerSideFetching
 > =>
   filtersConfig.map(filterProps => {
-    const { type } = filterProps
+    const { type, param } = filterProps
 
-    const field = getFilterField<Filter, ServerSideFetching>(filterProps)
-    const searchParam = searchParams.get(field)
+    const searchParam = searchParams.get(param)
 
     switch (type) {
       case "select": {
@@ -122,11 +84,7 @@ export const filtersConfigToState = <
         }
       }
       case "date": {
-        const urlRange = (
-          searchParam ? JSON.parse(searchParam) : [null, null]
-        ) as DateRangeSearchParam
-        const urlIndex = filterProps.operator === "<=" ? 1 : 0
-        const value = urlRange[urlIndex] ?? undefined
+        const value = Number(searchParam) || undefined
 
         return {
           ...filterProps,
@@ -211,6 +169,29 @@ export const getQueryKey = <
   }
 
   return [queryName]
+}
+
+type GetItemsQueryProps<
+  Filter extends FilterItem<ServerSideFetching>,
+  ServerSideFetching extends boolean
+> = {
+  filters: FiltersState<Filter, ServerSideFetching>
+  cursor?: number
+}
+
+export const getItemsQuery = <
+  Filter extends FilterItem<ServerSideFetching>,
+  ServerSideFetching extends boolean
+>({
+  filters,
+  cursor
+}: GetItemsQueryProps<Filter, ServerSideFetching>) => {
+  const activeFilters = filters.filter(({ value }) => value)
+  const filtersQuery = Object.fromEntries(
+    activeFilters.map(({ param, value }) => [param, value])
+  )
+
+  return { ...filtersQuery, cursor } as ItemsQuery<Filter>
 }
 
 export const getNextPageParam = <RawItem extends RawDataListItem>(
