@@ -29,7 +29,8 @@ const rolePermissions: Record<"driver" | "manager", RoutePermission[]> = {
     { path: "/users/generate-auth-token", methods: ["GET"] },
     { path: "/cars/incidents", methods: ["POST"] },
     { path: "/checks", methods: ["POST"] },
-    { path: "/checks/:id", methods: ["GET"] }
+    { path: "/checks/:id", methods: ["GET"] },
+    { path: "/incidents/:id", methods: ["GET"] }
   ],
   manager: [
     { path: "/cars/options", methods: ["GET"] },

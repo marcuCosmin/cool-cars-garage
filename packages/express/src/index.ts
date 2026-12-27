@@ -4,6 +4,7 @@ import { usersRouter } from "@/routes/users/users"
 import { carsRouter } from "@/routes/cars/cars"
 import { reportsConfigRouter } from "@/routes/reports-config/reports-config"
 import { checksRouter } from "@/routes/checks/checks"
+import { incidentsRouter } from "@/routes/incidents/incidents"
 import { filesRouter } from "@/routes/files"
 import { wappWebhook } from "@/routes/wapp-webhook"
 import { exportsRouter } from "@/routes/exports/exports"
@@ -24,6 +25,7 @@ app.use("/users", usersRouter)
 app.use("/cars", carsRouter)
 app.use("/reports-config", reportsConfigRouter)
 app.use("/checks", checksRouter)
+app.use("/incidents", incidentsRouter)
 app.use("/files", filesRouter)
 app.use("/exports", exportsRouter)
 app.use("/wapp-webhook", wappWebhook)
