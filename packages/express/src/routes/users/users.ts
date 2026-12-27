@@ -3,6 +3,9 @@ import cors from "cors"
 
 import { handleUsersGet } from "./users.get"
 import { handleUsersMeGet } from "./me/users.me.get"
+import { handleUsersMeNotificationsGet } from "./me/notifications/users.me.notifications.get"
+import { handleUsersMeNotificationsUnreadCountGet } from "./me/notifications/unread-count/users.me.notifications.unread-count.get"
+import { handleUsersMeNotificationsIdPatch } from "./me/notifications/[id]/users.me.notifications.id.patch"
 import { handleUsersOptionsGet } from "./options/users.options.get"
 import { handleUsersPost } from "./users.post"
 import { handleUsersPatch } from "./users.patch"
@@ -26,6 +29,24 @@ usersRouter.get(
   cors({ origin: process.env.ALLOWED_ORIGIN }),
   handleUsersMeGet
 )
+
+usersRouter.options("/me/notifications", cors())
+usersRouter.get("/me/notifications", cors(), handleUsersMeNotificationsGet)
+
+usersRouter.options("/me/notifications/unread-count", cors())
+usersRouter.get(
+  "/me/notifications/unread-count",
+  cors(),
+  handleUsersMeNotificationsUnreadCountGet
+)
+
+usersRouter.options("/me/notifications/:id", cors())
+usersRouter.patch(
+  "/me/notifications/:id",
+  cors(),
+  handleUsersMeNotificationsIdPatch
+)
+
 usersRouter.options("/options", cors({ origin: process.env.ALLOWED_ORIGIN }))
 usersRouter.get(
   "/options",

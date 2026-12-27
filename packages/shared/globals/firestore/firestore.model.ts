@@ -1,6 +1,7 @@
 import type {
   Council,
   TaxiCouncil,
+  reportsNotificationTypes,
   reportsQuestionsCategories,
   reportsQuestionsSections
 } from "../constants"
@@ -273,6 +274,18 @@ export type RouteDoc = {
   estimatedMilesPerDay: number
 }
 
+export type ReportsNotificationDoc = {
+  creationTimestamp: number
+  viewed: boolean
+  carId: string
+  bulkCount?: number
+  type: (typeof reportsNotificationTypes)[number]
+  reference: {
+    id: string
+    path: "check" | "incident"
+  }
+}
+
 export type FirestoreCollectionsMap = {
   "cars": CarDoc
   "checks": CheckDoc
@@ -283,6 +296,7 @@ export type FirestoreCollectionsMap = {
   "reports-config": ReportsQuestionsDoc
   "users": UserDoc
   "jobs": JobDoc
+  [path: `users/${string}/notifications`]: ReportsNotificationDoc
 }
 
 export type FirestoreCollectionsNames = keyof FirestoreCollectionsMap

@@ -8,12 +8,11 @@ endpoints; no client touches Firestore directly.
 - **Resource-based.** One folder per root resource under `src/routes/`. Every
   root Firestore collection is a root route (`/checks`, `/cars`, `/users`, …) —
   regardless of relations (checks/faults/incidents are root, not under `/cars`).
-  Subcollections nest for visibility (e.g. a `notifications` folder under
-  `users/`), but their URL is owner-scoped (see Authorization).
+  Subcollections go under their parent (see Subcollections below).
 - **Folders mirror the path.** Inside a resource folder, every further path
   segment is a subfolder (`/cars/options` → `cars/options/`). A path param is a
   bracketed folder (`/cars/:id` → `cars/[id]/`). Folders only ever mean a path
-  segment or a nested subcollection.
+  segment.
 - **No `index.ts`.** The router file is `<resource>.ts` (`cars/cars.ts`), mounted
   in `src/index.ts`; it wires every path under the resource, subfolders included.
 - **Handler file = path segments + HTTP method**, starting at the resource:
@@ -32,10 +31,12 @@ endpoints; no client touches Firestore directly.
   constant used by one file is declared in that file, so its definition is readable
   in place; a `.model.ts` or `.const.ts` is only for what 2+ files import (e.g.
   `checks.post.model.ts`, used by the handler and its utils).
-- **Subcollections** nest under their parent's folder and start their prefix at
-  the subcollection: `users/notifications/notifications.get.ts`,
-  `users/notifications/[id]/notifications.id.patch.ts`. Their URL is still
-  owner-scoped (`/notifications`), not `/users/:id/notifications`.
+- **Subcollections** go under their parent, in the URL and in the folders, and are
+  owner-scoped: `/users/me/notifications`, not `/users/:id/notifications`. Files
+  are named like any other path
+  (`users/me/notifications/users.me.notifications.get.ts`,
+  `users/me/notifications/[id]/users.me.notifications.id.patch.ts`) and the
+  parent's router wires them (`users/users.ts`).
 - **Shared code homes:** express-only → `src/utils`, `src/middlewares`;
   express + jobs → `shared/backend`; shared with React → `shared/globals`
   (request/response types in `shared/globals/requests`). Resource-local types →
@@ -61,7 +62,7 @@ endpoints; no client touches Firestore directly.
   path**, not a payload/role branch inside one handler.
 - `/mine` only when a privileged all-list (`/resource`) also exists. If a
   resource is *only ever* self-scoped, its base path is self-scoped and there is
-  no `/mine` (e.g. `/notifications`).
+  no `/mine` (e.g. `/users/me/notifications`).
 - **Literal before param:** register `/resource/me`, `/resource/mine`, and any
   other literal segment before `/resource/:id` (Express matches top-down; `:id`
   would otherwise swallow them).
@@ -113,7 +114,8 @@ Paged lists return `{ data, nextCursor }`, where `nextCursor` is the last item's
 `creationTimestamp` (opaque), echoed back as `?cursor=`; `null` when exhausted.
 Describe the filters in a shared `FiltersSchema` (e.g. `checksFilters` in
 `shared/globals/requests/requests.const.ts`) and map each one to Firestore in a
-`QueryConfig`. Validate the query with `getQueryValidationResult` and read the page
-with `getFirestoreDocsPage` (see `checks.get.ts`). Non-paged lists return a bare
-array. `getFirestoreDocs` splits long `in` filters itself to stay under Firestore's
-30-disjunction limit.
+`QueryConfig`. A schema only Express uses, such as a mobile-only list, stays in the
+handler file (see `users.me.notifications.get.ts`). Validate the query with
+`getQueryValidationResult` and read the page with `getFirestoreDocsPage` (see
+`checks.get.ts`). Non-paged lists return a bare array. `getFirestoreDocs` splits long
+`in` filters itself to stay under Firestore's 30-disjunction limit.

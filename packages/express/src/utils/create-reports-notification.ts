@@ -1,28 +1,10 @@
 import { firestore } from "@/backend/firebase/config"
 
 import { getCurrentTimestamp } from "@/backend/utils/get-current-timestamp"
-
-type ReportsNotificationType =
-  | "incident"
-  | "check"
-  | "fault"
-  | "fault-resolved"
-  | "incident-resolved"
-
-type ReportsNotification = {
-  creationTimestamp: number
-  viewed: boolean
-  carId: string
-  bulkCount?: number
-  type: ReportsNotificationType
-  reference: {
-    id: string
-    path: ReportsNotificationType
-  }
-}
+import type { ReportsNotificationDoc } from "@/globals/firestore/firestore.model"
 
 type CreateReportsNotificationProps = Pick<
-  ReportsNotification,
+  ReportsNotificationDoc,
   "carId" | "reference" | "type" | "bulkCount"
 > & {
   uid: string
@@ -44,7 +26,7 @@ export const createReportsNotification = async ({
 
   const creationTimestamp = getCurrentTimestamp()
 
-  const notification: ReportsNotification = {
+  const notification: ReportsNotificationDoc = {
     carId,
     creationTimestamp,
     viewed,

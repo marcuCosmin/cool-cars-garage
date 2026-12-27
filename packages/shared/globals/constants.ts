@@ -16,3 +16,11 @@ export const reportsQuestionsSections = [
   "exterior",
   "driver"
 ] as const
+
+export const reportsNotificationTypes = [
+  "check",
+  "fault",
+  "fault-resolved",
+  "incident",
+  "incident-resolved"
+] as const
