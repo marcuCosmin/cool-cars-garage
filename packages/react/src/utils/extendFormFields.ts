@@ -3,7 +3,7 @@ import type {
   FormFieldsSchema,
   FormSelectProps
 } from "@/globals/forms/forms.models"
-import type { DistributiveOmit } from "@/globals/model"
+import type { DistributiveOmit } from "@/globals/models"
 
 import type {
   SelectOption,

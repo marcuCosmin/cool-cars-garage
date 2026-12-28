@@ -30,7 +30,7 @@ import type {
   ExportWarnings
 } from "@/globals/requests/requests.model"
 import type { fileUploadFieldName } from "@/globals/requests/requests.const"
-import type { DistributiveOmit } from "@/globals/model"
+import type { DistributiveOmit } from "@/globals/models"
 import type {
   ReportsQuestionsCategory,
   UserDoc

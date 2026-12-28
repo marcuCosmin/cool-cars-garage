@@ -1,5 +1,5 @@
 import type { CarDoc, CheckDoc, User } from "../firestore/firestore.model"
-import type { DistributiveOmit, UnionToIntersection } from "../model"
+import type { DistributiveOmit, UnionToIntersection } from "../models"
 import type { FormFieldValue } from "../forms/forms.models"
 
 export type DefaultListMetadataValue = Record<
