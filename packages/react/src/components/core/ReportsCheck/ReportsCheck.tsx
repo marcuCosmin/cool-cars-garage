@@ -9,7 +9,7 @@ import {
 
 import { parseTimestampForDisplay } from "@/globals/utils/parseTimestampForDisplay"
 import { formatDuration } from "@/globals/utils/formatDuration"
-import { reportsQuestionsSections } from "@/globals/constants"
+import { reportsQuestionsSections } from "@/globals/firestore/firestore.const"
 import type { FullCheck } from "@/globals/firestore/firestore.model"
 
 import { exportResource } from "@/api/api.utils"

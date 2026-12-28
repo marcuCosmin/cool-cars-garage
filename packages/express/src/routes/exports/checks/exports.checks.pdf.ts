@@ -2,8 +2,10 @@ import { parseTimestampForDisplay } from "@/globals/utils/parseTimestampForDispl
 import { formatDuration } from "@/globals/utils/formatDuration"
 import { formatUserName } from "@/globals/utils/formatUserName"
 import { capitalize } from "@/globals/utils/capitalize"
-import { reportsQuestionsSections } from "@/globals/constants"
-import { defectTypeLabels } from "@/globals/firestore/firestore.const"
+import {
+  defectTypeLabels,
+  reportsQuestionsSections
+} from "@/globals/firestore/firestore.const"
 
 import type {
   CheckAnswer,

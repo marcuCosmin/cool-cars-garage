@@ -1,4 +1,4 @@
-import { councils } from "../constants"
+import { councils } from "../firestore/firestore.const"
 import type { FileEntityType, FiltersSchema } from "./requests.model"
 
 export const fileUploadFieldName = "file" as const

@@ -1,4 +1,4 @@
-import { reportsQuestionsSections } from "@/globals/constants"
+import { reportsQuestionsSections } from "@/globals/firestore/firestore.const"
 import type { ReportsQuestion } from "@/globals/firestore/firestore.model"
 
 const questionKeys = ["label", "section", "isBlocking", "showNotApplicable"]

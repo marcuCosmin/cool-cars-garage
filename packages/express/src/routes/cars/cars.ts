@@ -1,7 +1,6 @@
 import { Router } from "express"
 import cors from "cors"
 
-import { updateCheckPointDate } from "./services/update-checkpoint-date"
 import { handleIncidentSubmission } from "./incidents/post"
 import { handleFaultResolve } from "./faults/patch"
 import { handleIncidentResolve } from "./incidents/patch"
@@ -15,11 +14,6 @@ carsRouter.get("/options", cors(), handleCarsOptionsGet)
 
 carsRouter.options("/", cors({ origin: process.env.ALLOWED_ORIGIN }))
 carsRouter.get("/", cors({ origin: process.env.ALLOWED_ORIGIN }), handleCarsGet)
-carsRouter.patch(
-  "/",
-  cors({ origin: process.env.ALLOWED_ORIGIN }),
-  updateCheckPointDate
-)
 
 carsRouter.options("/incidents", cors())
 carsRouter.post("/incidents", cors(), handleIncidentSubmission)

@@ -1,4 +1,4 @@
-import { reportsNotificationTypes } from "@/globals/constants"
+import { reportsNotificationTypes } from "@/globals/firestore/firestore.const"
 import type {
   DocWithID,
   ReportsNotificationDoc

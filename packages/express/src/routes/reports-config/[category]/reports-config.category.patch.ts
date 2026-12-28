@@ -1,5 +1,5 @@
 import { getFirestoreDoc, updateFirestoreDoc } from "@/backend/firebase/utils"
-import { reportsQuestionsCategories } from "@/globals/constants"
+import { reportsQuestionsCategories } from "@/globals/firestore/firestore.const"
 import type { ReportsConfigCategoryParams } from "@/globals/requests/requests.model"
 
 import type { Request, Response } from "@/models"

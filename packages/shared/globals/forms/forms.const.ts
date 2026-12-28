@@ -1,4 +1,4 @@
-import { taxiCouncils } from "../constants"
+import { taxiCouncils } from "../firestore/firestore.const"
 
 import {
   getDrivingLicenceNumberError,

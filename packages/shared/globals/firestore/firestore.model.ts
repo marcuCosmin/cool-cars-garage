@@ -1,10 +1,14 @@
 import type {
-  Council,
-  TaxiCouncil,
+  councils,
   reportsNotificationTypes,
   reportsQuestionsCategories,
-  reportsQuestionsSections
-} from "../constants"
+  reportsQuestionsSections,
+  taxiCouncils
+} from "./firestore.const"
+
+type TaxiCouncil = (typeof taxiCouncils)[number]
+
+type Council = (typeof councils)[number]
 
 export type DriverDVLAData = {
   lastName: string
