@@ -4,6 +4,8 @@ import { add } from "date-fns"
 import { getFirestoreDocs } from "@/backend/firebase/utils"
 import { firestore } from "@/backend/firebase/config"
 
+import { toLondonTime } from "@/globals/utils/toLondonTime"
+
 import type { DocWithID, JobDoc } from "@/globals/firestore/firestore.model"
 
 import * as scripts from "./scripts"
@@ -15,7 +17,7 @@ const shouldRunJob = ({
   runHour,
   skipTimestamps
 }: JobDoc) => {
-  const currentDate = new Date()
+  const currentDate = toLondonTime(Date.now())
   const currentTimestamp = currentDate.getTime()
   const currentDayOfWeek = currentDate.getDay()
   const currentHour = currentDate.getHours()
@@ -97,7 +99,7 @@ const handleJobRun = async ({ id, runHour }: DocWithID<JobDoc>) => {
       return
     }
 
-    const currenDate = new Date()
+    const currenDate = toLondonTime(Date.now())
 
     if (runHour !== undefined) {
       currenDate.setHours(runHour || 0, 0, 0, 0)

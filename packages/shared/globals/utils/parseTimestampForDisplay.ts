@@ -1,3 +1,5 @@
+import { londonTimeZone } from "../const"
+
 type ParseTimestampForDisplayProps = {
   timestamp: number
   includeTime?: boolean
@@ -12,7 +14,8 @@ export const parseTimestampForDisplay = ({
   let options: Intl.DateTimeFormatOptions = {
     day: "2-digit",
     month: "short",
-    year: "numeric"
+    year: "numeric",
+    timeZone: londonTimeZone
   }
 
   if (includeTime) {
