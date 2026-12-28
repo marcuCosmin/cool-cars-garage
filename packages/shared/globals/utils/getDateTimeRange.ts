@@ -1,14 +1,9 @@
-export const getTimestampDayTimeRange = (timestamp?: number) => {
-  const date = timestamp ? new Date(timestamp) : new Date()
+import { tz } from "@date-fns/tz"
+import { endOfDay, startOfDay } from "date-fns"
 
-  const startOfDay = new Date(date)
-  startOfDay.setHours(0, 0, 0, 0)
+const londonTime = { in: tz("Europe/London") }
 
-  const endOfDay = new Date(date)
-  endOfDay.setHours(23, 59, 59, 999)
-
-  return {
-    startTimestamp: startOfDay.getTime(),
-    endTimestamp: endOfDay.getTime()
-  }
-}
+export const getTimestampDayTimeRange = (timestamp = Date.now()) => ({
+  startTimestamp: startOfDay(timestamp, londonTime).getTime(),
+  endTimestamp: endOfDay(timestamp, londonTime).getTime()
+})

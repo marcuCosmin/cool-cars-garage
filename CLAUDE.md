@@ -53,6 +53,10 @@ npm workspaces monorepo. The root `package-lock.json` is the only lockfile.
   no runtime validation of our own API responses.
 - Plain `try/catch`, not `.catch(callback)`.
 - No helper for a one-off (reading one env var, catching one throw).
+- No wrapper that only composes a few existing functions, even when two places repeat
+  the same calls. Those functions already hide their own logic, so call them directly
+  in the main flow (`getTimestampDayTimeRange` + `getFirestoreDocs`, not a
+  `getCheckSubmittedToday` around them).
 - Value → config mapping: a keyed lookup object (`Record<Union, Config>`), not a
   function with branches.
 - Validate client payloads with the shared form schemas (strict equality), then
