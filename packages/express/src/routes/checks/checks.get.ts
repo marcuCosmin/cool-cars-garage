@@ -27,10 +27,8 @@ const checksQueryConfig: QueryConfig<typeof checksFilters, CheckDoc> = {
   hasUnresolvedIncidents: { filter: ["hasUnresolvedIncidents", "==", true] }
 }
 
-type ReqQuery = Partial<Record<keyof GetChecksQuery, unknown>>
-
 export const handleChecksGet = async (
-  req: Request<undefined, GetChecksResponse, unknown, ReqQuery>,
+  req: Request<undefined, GetChecksResponse, unknown, GetChecksQuery>,
   res: Response<GetChecksResponse>
 ) => {
   const { error, filters, cursor } = getQueryValidationResult({

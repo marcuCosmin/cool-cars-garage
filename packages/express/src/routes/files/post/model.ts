@@ -10,7 +10,7 @@ export type FileUploadRequest = Request<
   Record<string, string>,
   FileUploadReturnType,
   undefined,
-  Partial<FileUploadQuery>
+  FileUploadQuery
 >
 
 export type FileUploadResponse = Response<FileUploadReturnType>

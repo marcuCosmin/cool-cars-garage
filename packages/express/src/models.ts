@@ -19,6 +19,10 @@ type ParsedQueryString = {
     | (string | ParsedQueryString)[]
 }
 
+type UnvalidatedQuery<Query> = {
+  [Param in keyof Query]?: ParsedQueryString[string]
+}
+
 type DefaultJSONResponse = Record<string, unknown>
 
 type ResponseBody<ResBody> =
@@ -33,7 +37,13 @@ export type Request<
   ReqBody = unknown,
   ReqQuery = ParsedQueryString | undefined,
   Locals extends Record<string, unknown> = Record<string, unknown>
-> = ExpressRequest<Params, ResponseBody<ResBody>, ReqBody, ReqQuery, Locals> & {
+> = ExpressRequest<
+  Params,
+  ResponseBody<ResBody>,
+  ReqBody,
+  UnvalidatedQuery<ReqQuery>,
+  Locals
+> & {
   authorizedUser?: AuthUser
 }
 

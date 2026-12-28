@@ -1,18 +1,22 @@
 import { getFirestoreDocs } from "@/backend/firebase/utils"
+import type { CheckDoc } from "@/globals/firestore/firestore.model"
 import { getTimestampDayTimeRange } from "@/globals/utils/getDateTimeRange"
 
 import type { Request, Response } from "@/models"
 
-type ReqQuery = {
-  carId?: unknown
-}
+type GetChecksMineTodayQuery = Pick<CheckDoc, "carId">
 
 type GetChecksMineTodayResponse = {
   checkId: string | null
 }
 
 export const handleChecksMineTodayGet = async (
-  req: Request<undefined, GetChecksMineTodayResponse, unknown, ReqQuery>,
+  req: Request<
+    undefined,
+    GetChecksMineTodayResponse,
+    unknown,
+    GetChecksMineTodayQuery
+  >,
   res: Response<GetChecksMineTodayResponse>
 ) => {
   const { carId } = req.query

@@ -22,7 +22,7 @@ export const handleFileUpload = async (
     return
   }
 
-  if (!resourceId) {
+  if (typeof resourceId !== "string" || !resourceId) {
     res.status(400).json({ error: "resourceId is required" })
     return
   }

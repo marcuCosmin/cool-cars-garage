@@ -8,8 +8,12 @@ type FilePathParts = {
   fileName: string
 }
 
-export const parseFilePath = (filePath?: string): FilePathParts | null => {
-  const [uploadType, resourceId, fileName, ...rest] = filePath?.split("/") || []
+export const parseFilePath = (filePath: unknown): FilePathParts | null => {
+  if (typeof filePath !== "string") {
+    return null
+  }
+
+  const [uploadType, resourceId, fileName, ...rest] = filePath.split("/")
 
   if (
     rest.length ||

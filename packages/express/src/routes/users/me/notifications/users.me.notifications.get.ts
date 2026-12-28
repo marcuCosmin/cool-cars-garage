@@ -3,7 +3,10 @@ import type {
   DocWithID,
   ReportsNotificationDoc
 } from "@/globals/firestore/firestore.model"
-import type { FiltersSchema } from "@/globals/requests/requests.model"
+import type {
+  FiltersQuery,
+  FiltersSchema
+} from "@/globals/requests/requests.model"
 
 import type { Request, Response } from "@/models"
 import { getFirestoreDocsPage } from "@/utils/get-firestore-docs-page"
@@ -31,9 +34,11 @@ const notificationsQueryConfig: QueryConfig<
   to: { field: "creationTimestamp", operator: "<=" }
 }
 
-type ReqQuery = Partial<
-  Record<keyof typeof notificationsFilters | "cursor", unknown>
->
+type GetUsersMeNotificationsQuery = FiltersQuery<
+  typeof notificationsFilters
+> & {
+  cursor?: ReportsNotificationDoc["creationTimestamp"]
+}
 
 type GetUsersMeNotificationsResponse = {
   data: DocWithID<ReportsNotificationDoc>[]
@@ -41,7 +46,12 @@ type GetUsersMeNotificationsResponse = {
 }
 
 export const handleUsersMeNotificationsGet = async (
-  req: Request<undefined, GetUsersMeNotificationsResponse, unknown, ReqQuery>,
+  req: Request<
+    undefined,
+    GetUsersMeNotificationsResponse,
+    unknown,
+    GetUsersMeNotificationsQuery
+  >,
   res: Response<GetUsersMeNotificationsResponse>
 ) => {
   const { error, filters, cursor } = getQueryValidationResult({

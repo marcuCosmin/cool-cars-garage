@@ -9,7 +9,7 @@ import type { Request } from "@/models"
 import { parseFilePath } from "./utils"
 
 export const handleFileDownload = async (
-  req: Request<undefined, undefined, undefined, Partial<FileDownloadQuery>>,
+  req: Request<undefined, undefined, undefined, FileDownloadQuery>,
   res: Response
 ) => {
   const parsedPath = parseFilePath(req.query.filePath)

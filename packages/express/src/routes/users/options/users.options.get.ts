@@ -1,4 +1,5 @@
 import { getFirestoreDocs } from "@/backend/firebase/utils"
+import type { UserDoc } from "@/globals/firestore/firestore.model"
 import type { GetUsersOptionsResponse } from "@/globals/requests/requests.model"
 
 import type { Request, Response } from "@/models"
@@ -6,7 +7,7 @@ import type { Request, Response } from "@/models"
 import { hasValidOptionalUserRole } from "./users.options.get.utils"
 
 type UsersOptionsQuery = {
-  role?: unknown
+  role?: UserDoc["role"]
 }
 
 export const handleUsersOptionsGet = async (
