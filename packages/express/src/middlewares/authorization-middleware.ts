@@ -27,7 +27,6 @@ const rolePermissions: Record<"driver" | "manager", RoutePermission[]> = {
     { path: "/users/me/notifications/unread-count", methods: ["GET"] },
     { path: "/users/me/notifications/:id", methods: ["PATCH"] },
     { path: "/users/generate-auth-token", methods: ["GET"] },
-    { path: "/cars/incidents", methods: ["POST"] },
     { path: "/checks", methods: ["POST"] },
     { path: "/checks/latest-odo", methods: ["GET"] },
     { path: "/checks/mine/today", methods: ["GET"] },
@@ -43,8 +42,6 @@ const rolePermissions: Record<"driver" | "manager", RoutePermission[]> = {
     { path: "/checks", methods: ["GET"] },
     { path: "/checks/:id", methods: ["GET"] },
     { path: "/files", methods: ["POST", "GET"] },
-    { path: "/cars/faults/:id", methods: ["PATCH"] },
-    { path: "/cars/incidents/:id", methods: ["PATCH"] },
     { path: "/faults/:id", methods: ["PATCH"] },
     { path: "/incidents/:id", methods: ["PATCH"] },
     { path: "/exports/:resourceId", methods: ["POST"] }
