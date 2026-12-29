@@ -123,13 +123,13 @@ type ApiConfig =
   | { path: `/checks?${string}`; method: "GET"; response: GetChecksResponse }
   | { path: `/checks/${string}`; method: "GET"; response: GetCheckResponse }
   | {
-      path: `/cars/faults/${string}`
+      path: `/faults/${string}`
       method: "PATCH"
       payload: ResolveDefectFields
       response: ResolveDefectResponse
     }
   | {
-      path: `/cars/incidents/${string}`
+      path: `/incidents/${string}`
       method: "PATCH"
       payload: ResolveDefectFields
       response: ResolveDefectResponse

@@ -66,8 +66,8 @@ export const ResolveDefectModal = ({
   const action = async (formData: ResolveDefectFields) => {
     const result =
       defectType === "fault"
-        ? await resolveFault({ faultId: defectId, ...formData })
-        : await resolveIncident({ incidentId: defectId, ...formData })
+        ? await resolveFault({ id: defectId, ...formData })
+        : await resolveIncident({ id: defectId, ...formData })
 
     const cacheKey = defectType === "fault" ? "faults" : "incidents"
     queryClient.setQueryData(["/reports", checkId], (data: FullCheck) => ({

@@ -7,17 +7,17 @@ import {
   resolveDefectFields,
   type ResolveDefectFields
 } from "@/globals/forms/forms.const"
-import type { IncidentDoc } from "@/globals/firestore/firestore.model"
+import type { FaultDoc } from "@/globals/firestore/firestore.model"
 import type {
   ResolveDefectResponse,
-  ResolveIncidentParams
+  ResolveDefectParams
 } from "@/globals/requests/requests.model"
 
 import type { Request, Response } from "@/models"
 import { createReportsNotification } from "@/utils/create-reports-notification"
 
-type IncidentResolutionUpdate = Pick<
-  IncidentDoc,
+type FaultResolutionUpdate = Pick<
+  FaultDoc,
   | "status"
   | "resolutionTimestamp"
   | "resolutionUserId"
@@ -25,15 +25,15 @@ type IncidentResolutionUpdate = Pick<
   | "resolutionFileUrl"
 >
 
-export const handleIncidentResolve = async (
+export const handleFaultsIdPatch = async (
   req: Request<
-    ResolveIncidentParams,
+    ResolveDefectParams,
     ResolveDefectResponse,
     Partial<ResolveDefectFields>
   >,
   res: Response<ResolveDefectResponse>
 ) => {
-  const { incidentId } = req.params
+  const { id } = req.params
 
   const { errors, filteredData, artifacts } = await getFormValidationResult({
     schema: resolveDefectFields,
@@ -46,19 +46,20 @@ export const handleIncidentResolve = async (
   }
 
   const { resolutionUserId, resolutionNotes, resolutionFilePath } = filteredData
+
   const { firstName, lastName } = artifacts.resolutionUserId
 
   const fileExistsPromise = resolutionFilePath
     ? storage.bucket().file(resolutionFilePath).exists()
     : Promise.resolve([true])
 
-  const [incident, [fileExists]] = await Promise.all([
-    getFirestoreDoc({ collection: "incidents", docId: incidentId }),
+  const [fault, [fileExists]] = await Promise.all([
+    getFirestoreDoc({ collection: "faults", docId: id }),
     fileExistsPromise
   ])
 
-  if (!incident) {
-    res.status(404).json({ error: "Incident not found" })
+  if (!fault) {
+    res.status(404).json({ error: "Fault not found" })
     return
   }
 
@@ -67,26 +68,14 @@ export const handleIncidentResolve = async (
     return
   }
 
-  if (incident.status === "resolved") {
-    res.status(400).json({ error: "Incident is already resolved" })
-    return
-  }
-
-  const { checkId, driverId } = incident
-
-  const check = await getFirestoreDoc({
-    collection: "checks",
-    docId: checkId
-  })
-
-  if (!check) {
-    res.status(404).json({ error: "Check not found" })
+  if (fault.status === "resolved") {
+    res.status(400).json({ error: "Fault is already resolved" })
     return
   }
 
   const resolutionTimestamp = getCurrentTimestamp()
 
-  const incidentUpdate: IncidentResolutionUpdate = {
+  const faultUpdate: FaultResolutionUpdate = {
     status: "resolved",
     resolutionTimestamp,
     resolutionUserId,
@@ -94,35 +83,37 @@ export const handleIncidentResolve = async (
   }
 
   if (resolutionFilePath) {
-    incidentUpdate.resolutionFileUrl = resolutionFilePath
+    faultUpdate.resolutionFileUrl = resolutionFilePath
   }
 
-  await firestore.collection("incidents").doc(incidentId).update(incidentUpdate)
+  await firestore.collection("faults").doc(id).update(faultUpdate)
 
-  const remainingIncidents = await getFirestoreDocs({
-    collection: "incidents",
+  const { checkId, carId, driverId } = fault
+
+  const remainingFaults = await getFirestoreDocs({
+    collection: "faults",
     queries: [
       ["checkId", "==", checkId],
       ["status", "==", "pending"]
     ]
   })
 
-  if (!remainingIncidents.length) {
+  if (!remainingFaults.length) {
     await firestore.collection("checks").doc(checkId).update({
-      hasUnresolvedIncidents: false
+      hasUnresolvedFaults: false
     })
   }
 
   await createReportsNotification({
-    carId: check.carId,
+    carId,
     uid: driverId,
-    type: "incident-resolved",
-    reference: { id: incidentId, path: "incident" }
+    type: "fault-resolved",
+    reference: { id: checkId, path: "check" }
   })
 
   res.status(200).json({
     resolutionTimestamp,
     resolutionUser: { firstName, lastName },
-    message: "Incident marked as resolved"
+    message: "Fault marked as resolved"
   })
 }

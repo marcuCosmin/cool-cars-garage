@@ -94,12 +94,8 @@ export type FileDownloadQuery = {
   filePath: string
 }
 
-export type ResolveFaultParams = {
-  faultId: string
-}
-
-export type ResolveIncidentParams = {
-  incidentId: string
+export type ResolveDefectParams = {
+  id: string
 }
 
 export type ResolveDefectResponse = {

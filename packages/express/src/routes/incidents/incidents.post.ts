@@ -13,8 +13,9 @@ import { sendWappMessages } from "@/backend/utils/send-wapp-messages"
 
 import type { Request } from "@/models"
 
-import type { User, UserDoc } from "@/globals/firestore/firestore.model"
+import type { AuthUser, UserDoc } from "@/globals/firestore/firestore.model"
 import { createReportsNotification } from "@/utils/create-reports-notification"
+import { hasOwnership } from "@/utils/has-ownership"
 
 type ReqBody = {
   carId: string
@@ -22,11 +23,12 @@ type ReqBody = {
   checkId: string
 }
 
-export const handleIncidentSubmission = async (
+export const handleIncidentsPost = async (
   req: Request<undefined, undefined, ReqBody>,
   res: Response
 ) => {
-  const { uid } = req.authorizedUser as User
+  const user = req.authorizedUser as AuthUser
+  const { uid } = user
   const { carId, description, checkId } = req.body
 
   if (!carId || !description?.trim() || !checkId) {
@@ -52,6 +54,28 @@ export const handleIncidentSubmission = async (
 
   if (!car) {
     res.status(400).json({ error: "Invalid car ID" })
+    return
+  }
+
+  const check = await getFirestoreDoc({
+    collection: "checks",
+    docId: checkId
+  })
+
+  if (!check) {
+    res.status(404).json({ error: "Check not found" })
+    return
+  }
+
+  if (!hasOwnership({ resource: check, user, ownerField: "driverId" })) {
+    res
+      .status(403)
+      .json({ error: "You can't report an incident on this check" })
+    return
+  }
+
+  if (check.carId !== carId) {
+    res.status(400).json({ error: "The check doesn't belong to this car" })
     return
   }
 

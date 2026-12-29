@@ -32,6 +32,7 @@ const rolePermissions: Record<"driver" | "manager", RoutePermission[]> = {
     { path: "/checks/latest-odo", methods: ["GET"] },
     { path: "/checks/mine/today", methods: ["GET"] },
     { path: "/checks/:id", methods: ["GET"] },
+    { path: "/incidents", methods: ["POST"] },
     { path: "/incidents/:id", methods: ["GET"] }
   ],
   manager: [
@@ -42,8 +43,10 @@ const rolePermissions: Record<"driver" | "manager", RoutePermission[]> = {
     { path: "/checks", methods: ["GET"] },
     { path: "/checks/:id", methods: ["GET"] },
     { path: "/files", methods: ["POST", "GET"] },
-    { path: "/cars/faults/:faultId", methods: ["PATCH"] },
-    { path: "/cars/incidents/:incidentId", methods: ["PATCH"] },
+    { path: "/cars/faults/:id", methods: ["PATCH"] },
+    { path: "/cars/incidents/:id", methods: ["PATCH"] },
+    { path: "/faults/:id", methods: ["PATCH"] },
+    { path: "/incidents/:id", methods: ["PATCH"] },
     { path: "/exports/:resourceId", methods: ["POST"] }
   ]
 }

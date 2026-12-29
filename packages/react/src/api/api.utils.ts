@@ -13,8 +13,7 @@ import type {
   UserActiveStateUpdatePayload,
   ReiniviteUserPayload,
   FileUploadQuery,
-  ResolveFaultParams,
-  ResolveIncidentParams,
+  ResolveDefectParams,
   ExportableResources,
   ExportPayload,
   UpdateReportsConfigPayload,
@@ -134,21 +133,18 @@ export const updateUser = (payload: UserEditData) =>
     payload
   })
 
-type ResolveFaultProps = ResolveFaultParams & ResolveDefectFields
-export const resolveFault = ({ faultId, ...payload }: ResolveFaultProps) =>
+type ResolveDefectProps = ResolveDefectParams & ResolveDefectFields
+
+export const resolveFault = ({ id, ...payload }: ResolveDefectProps) =>
   executeApiRequest({
-    path: `/cars/faults/${faultId}`,
+    path: `/faults/${id}`,
     method: "PATCH",
     payload
   })
 
-type ResolveIncidentProps = ResolveIncidentParams & ResolveDefectFields
-export const resolveIncident = ({
-  incidentId,
-  ...payload
-}: ResolveIncidentProps) =>
+export const resolveIncident = ({ id, ...payload }: ResolveDefectProps) =>
   executeApiRequest({
-    path: `/cars/incidents/${incidentId}`,
+    path: `/incidents/${id}`,
     method: "PATCH",
     payload
   })

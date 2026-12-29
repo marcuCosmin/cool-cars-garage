@@ -1,9 +1,10 @@
 import { Router } from "express"
 import cors from "cors"
 
-import { handleIncidentSubmission } from "./incidents/post"
-import { handleFaultResolve } from "./faults/patch"
-import { handleIncidentResolve } from "./incidents/patch"
+import { handleFaultsIdPatch } from "@/routes/faults/[id]/faults.id.patch"
+import { handleIncidentsPost } from "@/routes/incidents/incidents.post"
+import { handleIncidentsIdPatch } from "@/routes/incidents/[id]/incidents.id.patch"
+
 import { handleCarsGet } from "./cars.get"
 import { handleCarsOptionsGet } from "./options/cars.options.get"
 
@@ -15,25 +16,23 @@ carsRouter.get("/options", cors(), handleCarsOptionsGet)
 carsRouter.options("/", cors({ origin: process.env.ALLOWED_ORIGIN }))
 carsRouter.get("/", cors({ origin: process.env.ALLOWED_ORIGIN }), handleCarsGet)
 
+// Old paths, kept until every client uses /incidents and /faults
 carsRouter.options("/incidents", cors())
-carsRouter.post("/incidents", cors(), handleIncidentSubmission)
+carsRouter.post("/incidents", cors(), handleIncidentsPost)
 
-carsRouter.options(
-  "/faults/:faultId",
-  cors({ origin: process.env.ALLOWED_ORIGIN })
-)
+carsRouter.options("/faults/:id", cors({ origin: process.env.ALLOWED_ORIGIN }))
 carsRouter.patch(
-  "/faults/:faultId",
+  "/faults/:id",
   cors({ origin: process.env.ALLOWED_ORIGIN }),
-  handleFaultResolve
+  handleFaultsIdPatch
 )
 
 carsRouter.options(
-  "/incidents/:incidentId",
+  "/incidents/:id",
   cors({ origin: process.env.ALLOWED_ORIGIN })
 )
 carsRouter.patch(
-  "/incidents/:incidentId",
+  "/incidents/:id",
   cors({ origin: process.env.ALLOWED_ORIGIN }),
-  handleIncidentResolve
+  handleIncidentsIdPatch
 )
