@@ -5,7 +5,7 @@ import { fileTypeFromBuffer } from "file-type"
 import type { FileEntityType } from "@/globals/requests/requests.model"
 import { fileUploadFieldName } from "@/globals/requests/requests.const"
 
-import type { FileUploadRequest, FileUploadResponse } from "./model"
+import type { FileUploadRequest, FileUploadResponse } from "./files.post.model"
 
 type UploadTypeConfig = {
   allowedMimeTypes: string[]

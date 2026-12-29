@@ -1,17 +1,17 @@
 import { storage } from "@/backend/firebase/config"
 import { getFirestoreDoc } from "@/backend/firebase/utils"
 
-import { isValidFileEntityType } from "../utils"
+import { isValidFileEntityType } from "./files.utils"
 
 import {
   appendFileToRequest,
   getBufferDetails,
   generateFilePath
-} from "./utils"
+} from "./files.post.utils"
 
-import type { FileUploadRequest, FileUploadResponse } from "./model"
+import type { FileUploadRequest, FileUploadResponse } from "./files.post.model"
 
-export const handleFileUpload = async (
+export const handleFilesPost = async (
   req: FileUploadRequest,
   res: FileUploadResponse
 ) => {

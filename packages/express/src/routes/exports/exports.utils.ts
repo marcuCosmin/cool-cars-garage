@@ -5,7 +5,7 @@ import type {
   SearchPayload
 } from "@/globals/requests/requests.model"
 
-import { exportsConfig } from "../exports.const"
+import { exportsConfig } from "./exports.const"
 
 export const validateExportPayload = ({
   filters,

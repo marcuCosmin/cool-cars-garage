@@ -18,13 +18,13 @@ import {
   getContentDisposition,
   isExportableResource,
   validateExportPayload
-} from "./utils/exports.utils"
+} from "../exports.utils"
 
-import type { ExportResult } from "./exports.model"
+import type { ExportResult } from "../exports.model"
 
-import { exportsConfig } from "./exports.const"
+import { exportsConfig } from "../exports.const"
 
-export const handleExport = async (
+export const handleExportsResourceIdPost = async (
   req: Request<
     Record<keyof ExportParams, string>,
     Uint8Array,

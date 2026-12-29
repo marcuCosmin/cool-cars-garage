@@ -1,5 +1,5 @@
-import { getCheckFiles, getChecksArchiveName } from "./checks/exports.checks"
-import { getChecksExtraValidationError } from "./checks/exports.checks.utils"
+import { getCheckFiles, getChecksArchiveName } from "./exports.checks"
+import { getChecksExtraValidationError } from "./exports.checks.utils"
 
 import type {
   ExportableResources,

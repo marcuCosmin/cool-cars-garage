@@ -6,7 +6,7 @@ import { reportsConfigRouter } from "@/routes/reports-config/reports-config"
 import { checksRouter } from "@/routes/checks/checks"
 import { faultsRouter } from "@/routes/faults/faults"
 import { incidentsRouter } from "@/routes/incidents/incidents"
-import { filesRouter } from "@/routes/files"
+import { filesRouter } from "@/routes/files/files"
 import { wappWebhook } from "@/routes/wapp-webhook"
 import { exportsRouter } from "@/routes/exports/exports"
 

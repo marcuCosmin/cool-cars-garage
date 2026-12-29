@@ -25,7 +25,7 @@ const buildCommonOptions = {
 const tailwindArgs = [
   "@tailwindcss/cli",
   "-i",
-  "./src/routes/exports/utils/exports.pdf.css",
+  "./src/routes/exports/exports.pdf.css",
   "-o",
   "./dist/exports.pdf.css"
 ]

@@ -3,7 +3,7 @@ import cors from "cors"
 
 import { exportWarningsHeader } from "@/globals/requests/requests.const"
 
-import { handleExport } from "./exports.post"
+import { handleExportsResourceIdPost } from "./[resourceId]/exports.resourceId.post"
 
 export const exportsRouter = Router()
 
@@ -13,4 +13,8 @@ const exportsCorsOptions = {
 }
 
 exportsRouter.options("/:resourceId", cors(exportsCorsOptions))
-exportsRouter.post("/:resourceId", cors(exportsCorsOptions), handleExport)
+exportsRouter.post(
+  "/:resourceId",
+  cors(exportsCorsOptions),
+  handleExportsResourceIdPost
+)

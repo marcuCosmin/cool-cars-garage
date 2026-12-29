@@ -1,7 +1,7 @@
 @import "tailwindcss";
-@import "../../../../../shared/styles/theme.css";
+@import "../../../../shared/styles/theme.css";
 
-@source "../**/*.ts";
+@source "./**/*.ts";
 
 @theme {
     --color-light-gray: #e5e7eb;

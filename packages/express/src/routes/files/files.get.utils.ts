@@ -1,6 +1,6 @@
 import type { FileEntityType } from "@/globals/requests/requests.model"
 
-import { isValidFileEntityType } from "../utils"
+import { isValidFileEntityType } from "./files.utils"
 
 type FilePathParts = {
   uploadType: FileEntityType

@@ -6,9 +6,9 @@ import type { FileDownloadQuery } from "@/globals/requests/requests.model"
 
 import type { Request } from "@/models"
 
-import { parseFilePath } from "./utils"
+import { parseFilePath } from "./files.get.utils"
 
-export const handleFileDownload = async (
+export const handleFilesGet = async (
   req: Request<undefined, undefined, undefined, FileDownloadQuery>,
   res: Response
 ) => {

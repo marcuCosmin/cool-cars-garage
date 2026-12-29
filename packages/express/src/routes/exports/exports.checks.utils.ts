@@ -24,7 +24,7 @@ import type {
 
 import type { ExportPayload } from "@/globals/requests/requests.model"
 
-import type { GeneratedExportFile } from "../exports.model"
+import type { GeneratedExportFile } from "./exports.model"
 
 export type CheckFilenameData = Pick<
   CheckWithDriver,

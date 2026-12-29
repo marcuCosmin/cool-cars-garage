@@ -18,7 +18,7 @@ import type {
   ReportsQuestionsSection
 } from "@/globals/firestore/firestore.model"
 
-import { html, type Interpolated } from "../utils/exports.pdf.utils"
+import { html, type Interpolated } from "./exports.pdf.utils"
 
 import {
   getDefectAttachmentFilename,

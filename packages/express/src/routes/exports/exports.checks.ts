@@ -12,9 +12,9 @@ import type {
   GeneratedExportFile,
   GetArchiveName,
   GetFiles
-} from "../exports.model"
+} from "./exports.model"
 
-import { generatePDF } from "../utils/exports.pdf.utils"
+import { generatePDF } from "./exports.pdf.utils"
 
 import {
   getCheckFilename,
