@@ -24,7 +24,7 @@ const getOdoReadingError = (odoReading?: CheckDoc["odoReading"]) => {
 
   const value = Number(odoReading.value)
 
-  if (value < 0) {
+  if (Number.isNaN(value) || value <= 0) {
     return "Invalid ODO reading"
   }
 }
